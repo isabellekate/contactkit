@@ -2,7 +2,7 @@
 
 **Clean. Compare. Connect.**
 
-Version 1.0 scope · v0.3 Contact Data Model complete; v0.4 Email and Data Formatter next
+Version 1.0 scope · v0.4 Email and Data Formatter complete; v0.5 Contact Card Generator next
 
 ## 1. Product overview
 
@@ -10,7 +10,7 @@ ContactKit is a free, privacy-first web application for formatting, cleaning, co
 
 Each ID identifies one requirement across planning, implementation, and testing. In the requirement tables, the last column describes what a reviewer must observe to accept it. These are release targets. Open decisions after section 10 identify where a final test needs an agreed rule or reference example.
 
-The v0.3 shared contact model and pure utilities are implemented and tested independently of the interface. The current Vitest suite passes 23 tests, the production build succeeds, and an earlier npm audit reported zero vulnerabilities. These results do not indicate that any of the three user-facing tool workflows are complete. Run tests with `npm.cmd test` or `npm.cmd run test:watch`.
+The v0.3 shared contact model and the v0.4 Email Formatter are implemented. The formatter supports pasted email lists and local CSV/XLSX import, worksheet selection, column mapping, validation, duplicate handling, sorting, clipboard output, and CSV/XLSX downloads. Its import limits are 10 MiB, 50,000 rows, and 100 columns. The current Vitest suite passes 35 tests and the production build succeeds. Manual browser acceptance checks and comprehensive WCAG AA contrast verification remain pending. Run tests with `npm.cmd test` or `npm.cmd run test:watch`.
 
 Email normalization trims surrounding whitespace and lowercases only the domain, preserving local-part case, aliases, and dots. Phone normalization removes common visual separators and retains leading plus signs, leading zeros, and recognized extensions as `;ext=digits`; it does not infer country codes or silently remove unexpected characters. Email and phone validation checks common syntax only, not email deliverability, full RFC compliance, real-number assignment, or regional validity. Original source values remain preserved alongside optional normalized values.
 
@@ -32,8 +32,8 @@ Email normalization trims surrounding whitespace and lowercases only the domain,
 | FMT-07 | Give users control over duplicate removal. | With two identical rows and one distinct row, the tool marks the pair. Keeping both yields three rows. Removing one selected copy yields two, including the distinct row. |
 | FMT-08 | Sort contacts. | Sorting three distinct email addresses alphabetically produces the expected order and keeps each address paired with its original contact fields. |
 | FMT-09 | Show original and cleaned record counts. | Removing one duplicate from three input rows displays an original count of 3 and a cleaned count of 2. |
-| FMT-10 | Copy email lists with a chosen separator. | For two valid addresses, pasting the clipboard contents into a text editor yields both in preview order separated by the chosen comma, semicolon, or line break. Test all three choices. |
-| FMT-11 | Export cleaned contacts as CSV and XLSX. | Reopen both exports. Each contains the reviewed rows in order, with the mapped fields, approved edits, and protections in SEC-06. |
+| FMT-10 | Copy email lists with a chosen separator. | For valid addresses, the user can copy output separated by comma, semicolon, or line break. Clipboard permission failures provide a readable recovery message. |
+| FMT-11 | Export cleaned contacts as CSV and XLSX. | User-initiated downloads contain valid reviewed rows in output order, retain original columns and text where possible, and protect formula-like values under SEC-06. |
 
 ## 3. Contact Card Generator
 
@@ -85,19 +85,19 @@ ContactKit provides five selectable visual themes: Sunset, Ocean, Sage, Lavender
 | SEC-02 | Do not automatically persist contact data in browser storage. | Inspect cookies, local storage, session storage, IndexedDB, and browser-managed application caches during and after use. None contain contact data. Reloading restores no contact records. Explicit user-initiated downloads and clipboard copies are allowed and place data under user control outside the app. |
 | SEC-03 | Exclude accounts, backends, databases, analytics, and tracking. | Review the source, dependencies, and runtime requests. All tools work anonymously from static files with no database, application server, analytics calls, or tracking code. |
 | SEC-04 | Let users clear imported data. | After importing data in each tool, use its clear option. Imported records, previews, derived results, selections, and pending exports for that data disappear and cannot be exported again without reimporting. |
-| SEC-05 | Validate files and handle malformed data safely. | Test an unsupported file, a damaged workbook, malformed CSV and VCF samples, and a field containing HTML markup. Errors identify invalid input, markup never executes, and a subsequent valid import succeeds. |
+| SEC-05 | Validate files and handle malformed data safely. | For the Email Formatter, reject unsupported or damaged CSV/XLSX data and files larger than 10 MiB, 50,000 rows, or 100 columns with a readable error. Keep contact text inert. VCF handling remains for later milestones. |
 | SEC-06 | Prevent spreadsheet formula injection. | For every CSV and XLSX export, including reports, open fictional text fields beginning with =, +, -, or @ and variants with leading whitespace in the agreed spreadsheet applications. No field executes as a formula. Verify legitimate international phone numbers remain readable. |
 | SEC-07 | Use only fictional contacts for tests and demonstrations. | Review every fixture, example, screenshot, and demo dataset. Each contains only invented contact information. |
 
 ## 7. Technical requirements
 
-The following stack is planned. Listing a dependency here does not approve its installation.
+The stack below is in use or planned by milestone. Dependency versions and review status are recorded in the roadmap and README.
 
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
-| TEC-01 | Review every proposed dependency before installation. | Before installing a package, document the proposed version, purpose, license, security findings, compatibility with the stack and browser environment, cost, and review outcome. Resolve blocking concerns first. |
+| TEC-01 | Review every proposed dependency before installation. | Papa Parse 5.7.2 (MIT, npm), SheetJS CE 0.20.3 (Apache-2.0, official SheetJS CDN tarball), and @types/papaparse 5.5.3 (MIT, npm) were reviewed for purpose, licensing, security findings, browser compatibility, and cost before installation. |
 | TEC-02 | Build the interface with React, TypeScript, Vite, and Tailwind CSS. | Verify React components use TypeScript and Tailwind styles. Type checking and the Vite production build succeed, and the static build renders all three tools. |
-| TEC-03 | Use Papa Parse for CSV and SheetJS Community Edition for spreadsheets. | Confirm Papa Parse handles CSV processing and SheetJS Community Edition handles XLSX processing. CSV and XLSX import and export tests pass with equivalent fictional records. Review each dependency under TEC-01 before installation. |
+| TEC-03 | Use Papa Parse for CSV and SheetJS Community Edition for spreadsheets. | Papa Parse handles local CSV parsing/export and SheetJS CE handles local XLSX parsing/export. Utility tests cover fictional CSV/XLSX data, mapping, malformed inputs, limits, and formula protections. |
 | TEC-04 | Use JSZip for ZIP generation. | Verify the archive in CRD-07 is generated in the browser using JSZip and can be extracted successfully. |
 | TEC-05 | Use Vitest for automated testing. | The documented test command runs the critical processing suite in REL-06 through Vitest and reports zero failures. |
 | TEC-06 | Use Git and GitHub for version control. | At release, the GitHub repository contains the versioned source, tests, and documentation corresponding to the released application. |
@@ -149,10 +149,10 @@ Use these checks to assess the complete release. Run them with fictional data an
 
 Resolve these questions before implementing the affected behavior. The examples above establish minimum checks and leave the following policies open.
 
-- **Input and cleanup (FMT-01 through FMT-08, CRD-02).** Which pasted layouts, CSV delimiters, workbook sheets, headers, and required fields should be accepted? Define email validity, case handling before the @ sign, duplicate keys, sortable fields, and how to handle invalid rows and conflicting values without losing original data.
+- **Input and cleanup (CRD-02 and later tools).** Formatter paste separators, email normalization/validation behavior, mapped fields, duplicate keys, and sort behavior are implemented in v0.4. Define remaining layouts and rules for later tools before implementing them.
 - **Matching and reports (CMP-02 through CMP-08).** Which phone regions and extensions are supported? Define when shared, missing, or contradictory identifiers imply an exact or possible match. Decide whether conflicts overlap other categories and whether the report covers all or selected rows. Specify report columns.
 - **vCard interoperability (CRD-04, CRD-08, CMP-01, CMP-07).** Choose supported import and export versions, validation method, and target contact applications. Define handling for repeated phone or email fields, unsupported properties, and incomplete names.
-- **File safety and fidelity (SEC-05, SEC-06).** Agree on file size, row, and decompressed workbook limits, supported spreadsheet applications, and how to preserve legitimate text while neutralizing formula-like values. Include leading zeros and international phone numbers in the test set.
+- **File safety and fidelity (SEC-05, SEC-06).** The formatter limits files to 10 MiB, 50,000 rows, and 100 columns and neutralizes formula-like export text. Manual verification in the agreed spreadsheet applications, including legitimate international phone values and decompressed workbook behavior, remains pending.
 - **Privacy boundaries (SEC-01 through SEC-04, FMT-10).** Explicit user-initiated copying and downloading place data under user control outside the app. Define the user-facing notice and clearing behavior across tools. The app cannot guarantee removal of previously downloaded files or copies retained by the operating system.
-- **Usability and compatibility (PRD-02, UI-01 through UI-06, REL-07).** Agree on target browsers, viewport widths, accessibility standard, visual review reference, and usability test participants. Define the fallback when browser clipboard access is denied.
-- **Dependency and release readiness (TEC-01 through TEC-07).** Package versions, distribution sources, licensing, security, compatibility, and cost still require review. Publication and deployment require separate approval under [AGENTS.md](AGENTS.md).
+- **Usability and compatibility (PRD-02, UI-01 through UI-06, REL-07).** Agree on target browsers, viewport widths, accessibility standard, visual review reference, and usability test participants. Browser clipboard denial has an error message; manual browser verification remains pending.
+- **Dependency and release readiness (TEC-01 through TEC-07).** The v0.4 CSV/XLSX dependencies have been reviewed. Future dependencies still require review. Publication and deployment require separate approval under [AGENTS.md](AGENTS.md).

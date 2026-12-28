@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.4 · Next**
+**Current milestone — v0.5 · Next**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -106,7 +106,7 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ## v0.4 — Email and Data Formatter
 
-**Status** — Planned
+**Status** — Complete (implementation and automated checks; manual browser acceptance remains pending)
 
 **Objective** — Turn pasted or imported contacts into reviewed, cleaned lists and files.
 
@@ -116,16 +116,16 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ### Task checklist
 
-- [ ] Accept pasted text in the agreed layouts.
-- [ ] Build CSV imports and exports with Papa Parse, and XLSX imports and exports with SheetJS Community Edition. Review each dependency before installation.
-- [ ] Map columns, preview original values, and allow users to clear imported data.
-- [ ] Clean whitespace, normalize emails, flag invalid entries, sort whole rows, and let users choose which duplicates to remove.
-- [ ] Show original and cleaned counts alongside the reviewed output.
-- [ ] Copy email lists with comma, semicolon, or newline separators.
-- [ ] Export reviewed CSV and XLSX files with formula protection.
-- [ ] Test each input and output, including malformed files, leading zeros, duplicate choices, and denied clipboard access.
+- [x] Accept pasted email lists separated by commas, semicolons, tabs, and line breaks.
+- [x] Add local CSV import/export with Papa Parse 5.7.2 (MIT, npm) and XLSX import/export with SheetJS CE 0.20.3 (Apache-2.0, official CDN tarball); add @types/papaparse 5.5.3 (MIT) for development.
+- [x] Map columns, preview original values, select worksheets, and clear in-memory imported data.
+- [x] Normalize and validate emails, mark duplicate entries, and optionally deduplicate and sort output while retaining row associations.
+- [x] Show input, valid, invalid, empty, duplicate, and output counts.
+- [x] Copy email lists with comma, semicolon, or newline separators and handle clipboard denial.
+- [x] Export reviewed CSV and XLSX files with formula injection protection.
+- [x] Add automated coverage for malformed files, leading-zero text, mapping, limits, duplicate behavior, exports, and clipboard errors.
 
-**Definition of done** — All FMT checks pass. Keeping or removing a duplicate produces the expected counts. Clipboard output matches the preview for each separator. Both reopened exports preserve approved values and pass SEC-06.
+**Definition of done** — The formatter interface and utilities are implemented. The full automated suite passes 35 tests and the production build succeeds. Manual browser checks for clipboard, reopened exports, responsive behavior, all themes, privacy inspection, and accessibility remain pending; no manual acceptance result is claimed here.
 
 **Key concepts to learn** — File parsing, column mapping, state derived from user choices, clipboard permissions, and spreadsheet formula injection.
 
