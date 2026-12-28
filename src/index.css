@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: var(--theme-primary);
+  --color-accent: var(--theme-accent);
+  --color-secondary: var(--theme-secondary);
+  --color-border: var(--theme-border);
+  --color-background: var(--theme-background);
+  --color-surface: var(--theme-surface);
+  --color-accent-hover: var(--theme-accent-hover);
+  --color-focus: var(--theme-focus);
+  --color-disabled: var(--theme-disabled);
+  --color-alert-info: var(--theme-alert-info);
+  --color-alert-success: var(--theme-alert-success);
+  --color-alert-warning: var(--theme-alert-warning);
+  --color-alert-error: var(--theme-alert-error);
+  --color-button-foreground: var(--theme-button-foreground);
+  --color-disabled-foreground: var(--theme-disabled-foreground);
+}
+
+:root {
+  --theme-primary: #831843;
+  --theme-accent: #be185d;
+  --theme-secondary: #9d526a;
+  --theme-border: #f5d5d9;
+  --theme-background: #fff7f3;
+  --theme-surface: #ffffff;
+  --theme-accent-hover: #9d174d;
+  --theme-focus: #9d174d;
+  --theme-disabled: #e8c8ce;
+  --theme-alert-info: #fce7f3;
+  --theme-alert-success: #dcfce7;
+  --theme-alert-warning: #ffedd5;
+  --theme-alert-error: #ffe4e6;
+  --theme-button-foreground: #ffffff;
+  --theme-disabled-foreground: #475569;
+  --theme-decorative: linear-gradient(110deg, #be185d, #fb7185, #fb923c);
+  color: var(--theme-primary);
+  background: var(--theme-background);
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--theme-focus);
+  outline-offset: 2px;
+}
+
+#root {
+  min-height: 100svh;
+}
+

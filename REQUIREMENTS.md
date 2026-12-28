@@ -60,9 +60,13 @@ Each ID identifies one requirement across planning, implementation, and testing.
 
 ## 5. User interface
 
+### Theme preferences
+
+ContactKit provides five selectable visual themes: Sunset, Ocean, Sage, Lavender, and Midnight. Sunset is the default. A selected theme applies immediately and remains active while the current page is open; reloading resets the selection to Sunset. Theme preferences are held in memory only and are not written to browser storage or sent to an external service. Theme contrast verification across text, controls, focus indicators, disabled states, and alerts is pending the v0.9 accessibility review.
+
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
-| UI-01 | Use a minimal, modern, professional design with navy, white, and neutral colors. | Compare all three screens side by side. Each uses the shared palette and the same styles for equivalent buttons, inputs, headings, and status messages. |
+| UI-01 | Use a minimal, modern, professional design with consistent shared theme tokens. | Compare all three screens side by side. Each uses the active shared theme and the same styles for equivalent buttons, inputs, headings, and status messages. The site provides Sunset, Ocean, Sage, Lavender, and Midnight themes, with Sunset as the default. |
 | UI-02 | Support mobile and desktop layouts. | At mobile and desktop test widths, all three workflows remain usable without clipped controls, overlapping text, or page-wide horizontal scrolling. Wide tables may scroll within their own region. |
 | UI-03 | Provide clear navigation. | From each tool, a user can identify the current tool and reach either of the other two through labeled navigation. |
 | UI-04 | Provide accessible forms and keyboard navigation. | Every input has a programmatically associated accessible name. Complete each workflow by keyboard alone with visible focus, logical tab order, and no keyboard traps. |

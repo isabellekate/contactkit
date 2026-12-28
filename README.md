@@ -8,13 +8,21 @@ ContactKit is a planned free, privacy-first, browser-based toolkit for formattin
 
 Contact lists often arrive in inconsistent formats, contain duplicate or incomplete records, and are difficult to compare safely. This is the product motivation for ContactKit, which is intended to make these common tasks easier while keeping contact data on the user's device.
 
-## Planned core tools
+## Core tools in development
 
-These tools are planned. They are not yet implemented.
+The website foundation and placeholder pages are in place. The tool workflows below are not implemented yet.
 
 - **Email and Data Formatter** — Paste or import contact data, map fields, review and clean records, compare email values, manage duplicates, sort, copy email lists, and export CSV or XLSX.
 - **Contact Card Generator** — Create contacts manually or in bulk, preview them, and export individual or combined vCard files, including a ZIP archive.
 - **Contact Book Comparison** — Compare an existing VCF contact book with incoming contacts, review exact and possible matches and conflicts, select new contacts, and export VCF or CSV results.
+
+## Themes
+
+The website offers five selectable themes: Sunset, Ocean, Sage, Lavender, and Midnight. Sunset is the default. Theme changes apply immediately and remain in memory only; reloading returns to Sunset. Comprehensive WCAG AA contrast verification across all theme states is pending the v0.9 accessibility review.
+
+## Development status
+
+Milestone **v0.2 — Website Foundation** is complete. It provides the responsive application shell, hash navigation, homepage, and three tool placeholder pages. The owner reports 22/22 manual checks passing. This report covers the website foundation; it does not mean the tool workflows are implemented. **v0.3 — Contact Data Model** is next.
 
 ## Planned technology
 
@@ -27,8 +35,6 @@ Contact processing is intended to happen locally in the browser. The app will no
 These are project requirements for the planned product, not claims about functionality already available.
 
 ## Development status
-
-ContactKit has completed **Milestone v0.1 — Project Setup and Documentation**, including the verified initial GitHub commit and push. **Milestone v0.2 — Website Foundation** is next. The application and its three tools have not been implemented.
 
 See [ROADMAP.md](ROADMAP.md) for milestone progress and [REQUIREMENTS.md](REQUIREMENTS.md) for product scope and acceptance criteria.
 

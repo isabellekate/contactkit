@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.2 · Planned**
+**Current milestone — v0.3 · Next**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -57,7 +57,7 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ## v0.2 — Website Foundation
 
-**Status** — Planned
+**Status** — Complete
 
 **Objective** — Give visitors a consistent, accessible way to find each tool.
 
@@ -67,15 +67,17 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ### Task checklist
 
-- [ ] Initialize React, TypeScript, and Vite after dependency review.
-- [ ] Configure Tailwind CSS and the navy, white, and neutral palette.
-- [ ] Organize the project directories for shared components, processing utilities, and individual tools.
-- [ ] Build a responsive application layout.
-- [ ] Create the homepage with the product name, tagline, and navigation.
-- [ ] Create placeholder pages for the formatter, card generator, and contact comparison tool.
-- [ ] Build reusable controls with accessible labels and visible keyboard focus.
+- [x] Initialize React, TypeScript, and Vite after dependency review.
+- [x] Configure Tailwind CSS and the shared theme tokens.
+- [x] Add five selectable themes (Sunset, Ocean, Sage, Lavender, and Midnight), with Sunset as the default and in-memory-only selection that resets on reload.
+- [x] Organize the project directories for shared components, processing utilities, and individual tools.
+- [x] Build a responsive application layout with hash navigation and browser back/forward support.
+- [x] Create the homepage with the product name, tagline, tool links, and development status.
+- [x] Create placeholder pages for the formatter, card generator, and contact comparison tool; tool processing remains unimplemented.
+- [x] Build reusable controls with accessible labels and visible keyboard focus.
+- [x] Add five in-memory selectable themes with Sunset as the default.
 
-**Definition of done** — Type checking and the production build pass. At agreed mobile and desktop widths, a reviewer can reach all three placeholders by keyboard, identify the active page, and navigate back without clipped controls.
+**Definition of done** — Type checking and the production build pass. The owner reports 22/22 manual checks passing for the website foundation and theme interactions. Comprehensive WCAG AA contrast verification remains pending in v0.9. Tool processing functionality is not part of this milestone and remains unimplemented.
 
 **Key concepts to learn** — React components and props, TypeScript type checking, Vite builds, responsive CSS, and keyboard focus.
 
@@ -234,6 +236,7 @@ No requested milestone requires dropping a product requirement. The following ti
 - [ ] Verify offline processing, inspect network traffic and browser storage, and test clearing and reloading.
 - [ ] Test spreadsheet formula safety in every CSV and XLSX output, including reports.
 - [ ] Test keyboard access, labels, focus, mobile and desktop layouts, and first-time use.
+- [ ] Verify WCAG AA contrast across every theme for text, controls, focus indicators, disabled states, and alerts; record any required color adjustments.
 - [ ] Measure larger fictional datasets against agreed performance targets.
 - [ ] Resolve outstanding bugs and repeat affected tests.
 - [ ] Improve error recovery and usability, then retest with malformed and corrected inputs.
