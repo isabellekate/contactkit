@@ -2,13 +2,17 @@
 
 **Clean. Compare. Connect.**
 
-Version 1.0 scope · Milestone 0.1 — Project Setup and Documentation
+Version 1.0 scope · v0.3 Contact Data Model complete; v0.4 Email and Data Formatter next
 
 ## 1. Product overview
 
 ContactKit is a free, privacy-first web application for formatting, cleaning, comparing, and exporting contacts. It serves students, professionals, organization leaders, businesses, and anyone managing contact information. No technical expertise is required.
 
 Each ID identifies one requirement across planning, implementation, and testing. In the requirement tables, the last column describes what a reviewer must observe to accept it. These are release targets. Open decisions after section 10 identify where a final test needs an agreed rule or reference example.
+
+The v0.3 shared contact model and pure utilities are implemented and tested independently of the interface. The current Vitest suite passes 23 tests, the production build succeeds, and an earlier npm audit reported zero vulnerabilities. These results do not indicate that any of the three user-facing tool workflows are complete. Run tests with `npm.cmd test` or `npm.cmd run test:watch`.
+
+Email normalization trims surrounding whitespace and lowercases only the domain, preserving local-part case, aliases, and dots. Phone normalization removes common visual separators and retains leading plus signs, leading zeros, and recognized extensions as `;ext=digits`; it does not infer country codes or silently remove unexpected characters. Email and phone validation checks common syntax only, not email deliverability, full RFC compliance, real-number assignment, or regional validity. Original source values remain preserved alongside optional normalized values.
 
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |

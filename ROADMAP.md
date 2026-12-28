@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.3 · Next**
+**Current milestone — v0.4 · Next**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -83,7 +83,7 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ## v0.3 — Contact Data Model
 
-**Status** — Planned
+**Status** — Complete
 
 **Objective** — Give all three tools consistent ways to represent, validate, and compare contact fields.
 
@@ -93,14 +93,14 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ### Task checklist
 
-- [ ] Define shared TypeScript interfaces and types for all nine contact fields and validation results.
-- [ ] Implement email and phone normalization while preserving source values.
-- [ ] Implement field validation with useful error details.
-- [ ] Create shared processing functions independent of React.
-- [ ] Create fictional datasets with valid, missing, malformed, and duplicate values.
-- [ ] Configure Vitest and test the core utilities.
+- [x] Define shared TypeScript interfaces and types for contact fields, optional names, repeated email and phone values, and validation results.
+- [x] Implement email and phone normalization while preserving source values.
+- [x] Implement field validation with useful error details.
+- [x] Create shared processing functions independent of React.
+- [x] Create fictional datasets with valid, missing, malformed, and duplicate values.
+- [x] Configure Vitest and test the core utilities (23 tests pass).
 
-**Definition of done** — The documented test command passes cases for valid and invalid fields, agreed email and phone variants, and unchanged source values. Tests run without rendering a page.
+**Definition of done** — `npm.cmd test` passes 23 tests covering valid and invalid fields, email and phone variants, and unchanged source values. `npm.cmd run build` succeeds. Tests run without rendering a page.
 
 **Key concepts to learn** — Interfaces and optional fields, normalization versus validation, pure functions, and repeatable test inputs.
 

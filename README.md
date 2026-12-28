@@ -10,7 +10,7 @@ Contact lists often arrive in inconsistent formats, contain duplicate or incompl
 
 ## Core tools in development
 
-The website foundation and placeholder pages are in place. The tool workflows below are not implemented yet.
+The website foundation and placeholder pages are in place. Shared contact data types and processing utilities are implemented; the tool workflows below are not implemented yet.
 
 - **Email and Data Formatter** — Paste or import contact data, map fields, review and clean records, compare email values, manage duplicates, sort, copy email lists, and export CSV or XLSX.
 - **Contact Card Generator** — Create contacts manually or in bulk, preview them, and export individual or combined vCard files, including a ZIP archive.
@@ -22,11 +22,13 @@ The website offers five selectable themes: Sunset, Ocean, Sage, Lavender, and Mi
 
 ## Development status
 
-Milestone **v0.2 — Website Foundation** is complete. It provides the responsive application shell, hash navigation, homepage, and three tool placeholder pages. The owner reports 22/22 manual checks passing. This report covers the website foundation; it does not mean the tool workflows are implemented. **v0.3 — Contact Data Model** is next.
+Milestones **v0.2 — Website Foundation** and **v0.3 — Contact Data Model** are complete. v0.3 adds a shared TypeScript contact model, pure normalization and validation utilities, fictional fixtures, and Vitest setup. The test suite has 23 passing tests and `npm.cmd run build` succeeds. An earlier `npm.cmd audit` reported zero vulnerabilities. These checks cover the foundation and utilities; they do not mean the tool workflows are implemented. **v0.4 — Email and Data Formatter** is next.
 
 ## Planned technology
 
-React, TypeScript, Vite, and Tailwind CSS are the planned application stack. Planned data and test libraries include Papa Parse for CSV, SheetJS Community Edition for spreadsheets, JSZip for archives, and Vitest for automated tests. Dependencies will be reviewed for licensing, security, compatibility, and cost before installation. GitHub Pages is the planned free hosting platform.
+React, TypeScript, Vite, and Tailwind CSS are the application stack. Vitest is installed for automated tests. Planned data libraries include Papa Parse for CSV, SheetJS Community Edition for spreadsheets, and JSZip for archives. Dependencies will be reviewed for licensing, security, compatibility, and cost before installation. GitHub Pages is the planned free hosting platform.
+
+Run `npm.cmd test` for a single test run or `npm.cmd run test:watch` for watch mode. Email normalization trims surrounding whitespace and lowercases only the domain; it preserves local-part case, aliases, and dots. Phone normalization removes common separators and retains leading plus signs, leading zeros, and recognized extensions. Validation checks common syntax only: it does not establish email deliverability, full RFC compliance, or real phone number assignment or regional validity. Phone country codes are not inferred. Original values are retained.
 
 ## Privacy and cost commitments
 
