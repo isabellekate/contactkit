@@ -1,0 +1,269 @@
+# ContactKit — Development Roadmap
+
+**Current milestone — v0.1 · In progress**
+
+[AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
+
+## Milestone completion process
+
+Work on one approved milestone at a time. Apply the first six steps to each separately approved task within it.
+
+1. Explain the implementation plan, affected files, open decisions, and proposed checks.
+2. Obtain approval for the scope before making changes.
+3. Implement only the approved scope.
+4. Run relevant tests and validation. Report results, failures, and checks that could not run.
+5. Explain changed files, technical decisions, and unfamiliar concepts.
+6. Give the project owner time to review and manually test the results. Address feedback within the approved scope.
+7. Obtain explicit approval before committing and pushing. Verify the approved Git operations succeeded.
+8. Update checkboxes and milestone status from verified results. Mark a milestone complete only when its checklist, definition of done, and review process are satisfied.
+9. Stop. Wait for separate approval before starting the next milestone.
+
+Listing a task here grants no permission to install packages, change branches, publish, deploy, or perform destructive operations.
+
+## Requirements alignment and open decisions
+
+No requested milestone requires dropping a product requirement. The following timing and scope questions affect implementation.
+
+- **Dependency review.** Waiting until v1.0 for the first license review would conflict with TEC-01. Before each installation, document version, source, need, licensing, security, compatibility, cost, and outcome. Resolve blockers first. Repeat the license review at release.
+- **Privacy and safety.** The app must not automatically persist or externally transmit contact data. Explicit user-initiated downloads and clipboard copies are allowed and place data under user control outside the app. Apply SEC-01 through SEC-07 as features are built. Keep working contact data in browser memory, support clearing imported data, and use fictional examples throughout. Protect spreadsheet exports starting in v0.4 and reports in v0.8. Repeat the checks in v0.9.
+- **Comparison scope.** FMT-07 covers user-controlled duplicate removal. CMP-03 through CMP-06 do not specify whether v0.7 should flag duplicates within either source or across sources. Agree on cases and category overlap before coding. Detection never authorizes deletion or automatic merging of uncertain matches.
+- **Acceptance decisions.** Resolve the open questions at the end of REQUIREMENTS.md before implementing affected behavior. In particular, agree on browser and accessibility targets, normalization rules, file limits, vCard versions and target applications, and report scope. Define dataset sizes and performance targets before v0.9. The requirements give no speed threshold.
+- **Release scope.** OUT-01 through OUT-05 remain excluded. The open-source license choice needs review against dependency terms. Public access under REL-07 can be verified only after approved deployment.
+
+## v0.1 — Project Setup and Documentation
+
+**Status** — In progress
+
+**Objective** — Establish the workspace, collaboration rules, and an agreed baseline for development.
+
+**Dependencies** — None.
+
+**Requirement IDs** — TEC-01, TEC-06, CON-01, CON-03.
+
+### Task checklist
+
+- [x] Configure the development environment and verify the agreed tools and versions.
+- [x] Create and configure the GitHub repository. Verify authentication, local Git identity, existing remote, and repository settings.
+- [x] Establish AGENTS.md.
+- [x] Establish REQUIREMENTS.md.
+- [x] Establish ROADMAP.md.
+- [x] Create README.md with the project purpose and current status. Add setup instructions once an application setup exists.
+- [x] Review the initial documentation together for consistency and working links.
+- [ ] With explicit approval, make the initial Git commit and push it to GitHub.
+
+**Definition of done** — The environment and repository are verified, all four documents have been reviewed, and the approved initial commit is visible on the intended GitHub branch. Environment, repository, authentication, local Git identity, and documentation verification are complete. v0.1 remains in progress until the approved initial commit and push are complete.
+
+**Key concepts to learn** — How a local repository relates to a remote, how commits differ from pushes, and how acceptance criteria guide implementation.
+
+## v0.2 — Website Foundation
+
+**Status** — Planned
+
+**Objective** — Give visitors a consistent, accessible way to find each tool.
+
+**Dependencies** — v0.1 provides the documented workspace and scope.
+
+**Requirement IDs** — PRD-01, PRD-02, UI-01 through UI-06, TEC-01, TEC-02, TEC-07, CON-02.
+
+### Task checklist
+
+- [ ] Initialize React, TypeScript, and Vite after dependency review.
+- [ ] Configure Tailwind CSS and the navy, white, and neutral palette.
+- [ ] Organize the project directories for shared components, processing utilities, and individual tools.
+- [ ] Build a responsive application layout.
+- [ ] Create the homepage with the product name, tagline, and navigation.
+- [ ] Create placeholder pages for the formatter, card generator, and contact comparison tool.
+- [ ] Build reusable controls with accessible labels and visible keyboard focus.
+
+**Definition of done** — Type checking and the production build pass. At agreed mobile and desktop widths, a reviewer can reach all three placeholders by keyboard, identify the active page, and navigate back without clipped controls.
+
+**Key concepts to learn** — React components and props, TypeScript type checking, Vite builds, responsive CSS, and keyboard focus.
+
+## v0.3 — Contact Data Model
+
+**Status** — Planned
+
+**Objective** — Give all three tools consistent ways to represent, validate, and compare contact fields.
+
+**Dependencies** — v0.2 provides the TypeScript project and shared directories.
+
+**Requirement IDs** — FMT-03 through FMT-06, CRD-01, CMP-02, SEC-07, TEC-01, TEC-05, CON-02, REL-06.
+
+### Task checklist
+
+- [ ] Define shared TypeScript interfaces and types for all nine contact fields and validation results.
+- [ ] Implement email and phone normalization while preserving source values.
+- [ ] Implement field validation with useful error details.
+- [ ] Create shared processing functions independent of React.
+- [ ] Create fictional datasets with valid, missing, malformed, and duplicate values.
+- [ ] Configure Vitest and test the core utilities.
+
+**Definition of done** — The documented test command passes cases for valid and invalid fields, agreed email and phone variants, and unchanged source values. Tests run without rendering a page.
+
+**Key concepts to learn** — Interfaces and optional fields, normalization versus validation, pure functions, and repeatable test inputs.
+
+## v0.4 — Email and Data Formatter
+
+**Status** — Planned
+
+**Objective** — Turn pasted or imported contacts into reviewed, cleaned lists and files.
+
+**Dependencies** — v0.2 supplies shared controls. v0.3 supplies contact types, validation, and tests.
+
+**Requirement IDs** — FMT-01 through FMT-11, UI-04 through UI-06, SEC-01 through SEC-07, TEC-01, TEC-03, REL-02 through REL-06.
+
+### Task checklist
+
+- [ ] Accept pasted text in the agreed layouts.
+- [ ] Build CSV imports and exports with Papa Parse, and XLSX imports and exports with SheetJS Community Edition. Review each dependency before installation.
+- [ ] Map columns, preview original values, and allow users to clear imported data.
+- [ ] Clean whitespace, normalize emails, flag invalid entries, sort whole rows, and let users choose which duplicates to remove.
+- [ ] Show original and cleaned counts alongside the reviewed output.
+- [ ] Copy email lists with comma, semicolon, or newline separators.
+- [ ] Export reviewed CSV and XLSX files with formula protection.
+- [ ] Test each input and output, including malformed files, leading zeros, duplicate choices, and denied clipboard access.
+
+**Definition of done** — All FMT checks pass. Keeping or removing a duplicate produces the expected counts. Clipboard output matches the preview for each separator. Both reopened exports preserve approved values and pass SEC-06.
+
+**Key concepts to learn** — File parsing, column mapping, state derived from user choices, clipboard permissions, and spreadsheet formula injection.
+
+## v0.5 — Contact Card Generator
+
+**Status** — Planned
+
+**Objective** — Create and preview contacts individually or in bulk and download portable contact cards.
+
+**Dependencies** — v0.3 supplies the contact model. v0.4 supplies reusable CSV and XLSX import and mapping needed for bulk contact creation. Define the shared vCard standard and fictional fixtures before implementing VCF generation.
+
+**Requirement IDs** — CRD-01 through CRD-08, UI-04 through UI-06, SEC-01 through SEC-05, SEC-07, TEC-01, TEC-03, TEC-04, REL-02 through REL-06.
+
+### Task checklist
+
+- [ ] Build manual contact creation for all nine fields.
+- [ ] Generate cards in bulk using shared CSV and XLSX import and mapping utilities.
+- [ ] Preview each card and support clearing imported data.
+- [ ] Establish shared vCard standards and fictional test fixtures for import and export before implementing VCF handling.
+- [ ] Generate individual and combined VCF downloads using the agreed vCard standard and fixtures.
+- [ ] Use JSZip to package individual VCF files with distinct filenames.
+- [ ] Test formatting, special characters, multiline notes, repeated names, and compatibility with agreed contact applications.
+
+**Definition of done** — All CRD checks pass. Reopening a single card preserves all nine fields. Three cards yield three readable entries in a combined VCF and three distinct files in a ZIP. Record compatibility results for each target application.
+
+**Key concepts to learn** — Serialization (turning records into file text), escaping special characters, browser downloads, and archive filenames.
+
+## v0.6 — Contact Book Import
+
+**Status** — Planned
+
+**Objective** — Load two separate sources for comparison while preserving the originals.
+
+**Dependencies** — v0.3 provides the model, v0.4 provides CSV and XLSX readers, and v0.5 establishes shared vCard standards and fictional fixtures used by comparison imports.
+
+**Requirement IDs** — CMP-01, CMP-02, CMP-09, UI-05, UI-06, SEC-01 through SEC-05, SEC-07, TEC-03, REL-02, REL-05, REL-06.
+
+### Task checklist
+
+- [ ] Parse VCF files using the shared agreed version, repeated-field rules, and fictional fixtures established in v0.5.
+- [ ] Import the existing contact book from VCF.
+- [ ] Import incoming CSV, XLSX, and VCF records into a separate collection.
+- [ ] Handle missing fields, malformed content, and file limits with recoverable errors.
+- [ ] Test each supported pairing, source counts, clearing both inputs, and preservation of original files.
+
+**Definition of done** — Each incoming format produces the expected records against the same existing VCF. A valid import succeeds after a malformed one. Source files remain byte-for-byte unchanged.
+
+**Key concepts to learn** — Parsing structured text, preserving record origins, testing exported files by reading them back, and recovering from invalid inputs.
+
+## v0.7 — Contact Comparison Engine
+
+**Status** — Planned
+
+**Objective** — Classify contacts consistently and explain which fields support each result.
+
+**Dependencies** — v0.3 provides normalization and tests. v0.6 provides separate contact collections.
+
+**Requirement IDs** — CMP-02 through CMP-06, CMP-09, CON-02, TEC-05, REL-06.
+
+### Task checklist
+
+- [ ] Implement exact matching using agreed identifiers.
+- [ ] Detect possible matches and keep them distinct from exact matches.
+- [ ] Identify duplicates and conflicting fields while retaining both source values.
+- [ ] Categorize existing and new contacts and account for every incoming record.
+- [ ] Test the engine independently of the interface with fictional shared, missing, and contradictory identifiers.
+
+**Definition of done** — Vitest reproduces the agreed classifications and conflict details, accounts for every incoming row under the agreed overlap rules, and verifies that uncertain pairs stay separate and source records remain unchanged.
+
+**Key concepts to learn** — Matching rules, lookup tables, ambiguous identifiers, and testing business logic separately from React.
+
+## v0.8 — Comparison Interface and Export
+
+**Status** — Planned
+
+**Objective** — Let users review matches and conflicts before choosing what to export.
+
+**Dependencies** — v0.4 supplies protected CSV export, v0.5 supplies VCF generation, v0.6 supplies imports, and v0.7 supplies classifications.
+
+**Requirement IDs** — CMP-01 through CMP-09, UI-02 through UI-06, SEC-01 through SEC-07, REL-01 through REL-06.
+
+### Task checklist
+
+- [ ] Build the two-source comparison workflow with import guidance and a clear option.
+- [ ] Display summary counts and explain any overlapping categories.
+- [ ] Support review, selection, and deselection of individual contacts.
+- [ ] Show conflicting values side by side and clearly distinguish uncertain matches.
+- [ ] Export only selected new contacts as VCF.
+- [ ] Export a formula-protected CSV report with the agreed scope and columns.
+
+**Definition of done** — All CMP checks pass. Counts reconcile with displayed results. Selecting two of three new contacts exports exactly those two. The reopened report matches the reviewed scope, uncertain pairs stay separate, and neither source file changes.
+
+**Key concepts to learn** — Selection state, deriving totals from records, accessible data tables, and testing a complete workflow.
+
+## v0.9 — Testing and Refinement
+
+**Status** — Planned
+
+**Objective** — Verify the three tools together and independently, then fix defects before release.
+
+**Dependencies** — v0.2 through v0.8 provide the interface, processing functions, and complete workflows.
+
+**Requirement IDs** — PRD-02, FMT-01 through FMT-11, CRD-01 through CRD-08, CMP-01 through CMP-09, UI-01 through UI-06, SEC-01 through SEC-07, TEC-05, REL-01 through REL-07.
+
+### Task checklist
+
+- [ ] Run the full Vitest suite and every path in the requirements test matrix from fresh sessions.
+- [ ] Verify offline processing, inspect network traffic and browser storage, and test clearing and reloading.
+- [ ] Test spreadsheet formula safety in every CSV and XLSX output, including reports.
+- [ ] Test keyboard access, labels, focus, mobile and desktop layouts, and first-time use.
+- [ ] Measure larger fictional datasets against agreed performance targets.
+- [ ] Resolve outstanding bugs and repeat affected tests.
+- [ ] Improve error recovery and usability, then retest with malformed and corrected inputs.
+
+**Definition of done** — Record passing automated and manual results for the matrix, privacy, safety, accessibility, and agreed performance checks. Resolve outstanding defects and verify fixes. Check responsive behavior locally and reserve the public URL portion of REL-07 for v1.0.
+
+**Key concepts to learn** — Regression testing, network and storage inspection, accessibility reviews, and measuring performance under repeatable conditions.
+
+## v1.0 — Public Release
+
+**Status** — Planned
+
+**Objective** — Publish a free, verified static application and a portfolio-ready source repository.
+
+**Dependencies** — v0.1 establishes the repository and documentation. v0.9 verifies the features from v0.2 through v0.8.
+
+**Requirement IDs** — PRD-01, PRD-02, SEC-01 through SEC-07, TEC-01 through TEC-07, CON-01 through CON-03, OUT-01 through OUT-05, REL-01 through REL-07.
+
+### Task checklist
+
+- [ ] Complete user and developer documentation and verify instructions from a clean checkout.
+- [ ] Recheck dependency licenses, costs, and required notices.
+- [ ] Select and document an appropriate open-source license with the project owner.
+- [ ] Perform final security and privacy reviews, including checks for secrets and real contact data.
+- [ ] Prepare the repository for public visibility and obtain approval before publication.
+- [ ] Configure GitHub Pages for the production build and deploy with explicit approval.
+- [ ] Verify assets, navigation, and all three workflows at the public URL while signed out on mobile and desktop.
+- [ ] Prepare portfolio descriptions and screenshots using only fictional contacts.
+- [ ] Create the v1.0 release with explicit approval.
+
+**Definition of done** — All release criteria pass, including public access without payment or registration. The public source, tests, documentation, license, and published v1.0 release correspond to the verified deployment. Portfolio materials are ready and all exclusions remain intact.
+
+**Key concepts to learn** — Open-source licensing, static hosting paths, deployment verification, release tags, and reproducible builds.
