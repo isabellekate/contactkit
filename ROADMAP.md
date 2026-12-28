@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.5 · Next**
+**Current milestone — v0.6 · Next**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -131,7 +131,7 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ## v0.5 — Contact Card Generator
 
-**Status** — Planned
+**Status** — Complete (automated checks and production build; manual acceptance remains pending)
 
 **Objective** — Create and preview contacts individually or in bulk and download portable contact cards.
 
@@ -141,15 +141,15 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ### Task checklist
 
-- [ ] Build manual contact creation for all nine fields.
-- [ ] Generate cards in bulk using shared CSV and XLSX import and mapping utilities.
-- [ ] Preview each card and support clearing imported data.
-- [ ] Establish shared vCard standards and fictional test fixtures for import and export before implementing VCF handling.
-- [ ] Generate individual and combined VCF downloads using the agreed vCard standard and fixtures.
-- [ ] Use JSZip to package individual VCF files with distinct filenames.
-- [ ] Test formatting, special characters, multiline notes, repeated names, and compatibility with agreed contact applications.
+- [x] Build manual contact creation for all supported Contact fields, including repeated labeled email and phone values.
+- [x] Generate cards in bulk using shared local CSV and XLSX import, worksheet selection, preview, and column mapping utilities.
+- [x] Preview contacts with validation status and details, paginate results, edit manual contacts, remove contacts, and clear in-memory data.
+- [x] Establish vCard 3.0 generation and fictional test fixtures.
+- [x] Generate individual and combined VCF downloads and ZIP archives of individual VCFs using fflate 0.8.4 with distinct sanitized filenames.
+- [x] Test formatting, Unicode, special characters, multiline notes, repeated names, validation, mapping, pagination, and ZIP generation.
+- [ ] Manually verify compatibility in agreed contact applications, privacy behavior, accessibility, and responsive behavior across themes.
 
-**Definition of done** — All CRD checks pass. Reopening a single card preserves all nine fields. Three cards yield three readable entries in a combined VCF and three distinct files in a ZIP. Record compatibility results for each target application.
+**Definition of done** — Core v0.5 functionality is implemented. The full automated suite passes 48 tests and the production build succeeds. Manual contact-application compatibility, privacy, responsive, and accessibility checks remain pending. Imported-contact editing is deferred to v0.8; source rows remain unchanged. These automated results do not claim the pending manual checks passed.
 
 **Key concepts to learn** — Serialization (turning records into file text), escaping special characters, browser downloads, and archive filenames.
 

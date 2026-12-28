@@ -2,7 +2,7 @@
 
 **Clean. Compare. Connect.**
 
-Version 1.0 scope · v0.4 Email and Data Formatter complete; v0.5 Contact Card Generator next
+Version 1.0 scope · v0.5 Contact Card Generator complete; v0.6 Contact Book Import next
 
 ## 1. Product overview
 
@@ -10,7 +10,7 @@ ContactKit is a free, privacy-first web application for formatting, cleaning, co
 
 Each ID identifies one requirement across planning, implementation, and testing. In the requirement tables, the last column describes what a reviewer must observe to accept it. These are release targets. Open decisions after section 10 identify where a final test needs an agreed rule or reference example.
 
-The v0.3 shared contact model and the v0.4 Email Formatter are implemented. The formatter supports pasted email lists and local CSV/XLSX import, worksheet selection, column mapping, validation, duplicate handling, sorting, clipboard output, and CSV/XLSX downloads. Its import limits are 10 MiB, 50,000 rows, and 100 columns. The current Vitest suite passes 35 tests and the production build succeeds. Manual browser acceptance checks and comprehensive WCAG AA contrast verification remain pending. Run tests with `npm.cmd test` or `npm.cmd run test:watch`.
+The v0.3 shared contact model, v0.4 Email Formatter, and v0.5 Contact Card Generator are implemented. The formatter supports pasted email lists and local CSV/XLSX import, worksheet selection, column mapping, validation, duplicate handling, sorting, clipboard output, and CSV/XLSX downloads. The card generator supports manual entry, local CSV/XLSX import and mapping, paginated validation previews, individual and combined VCF downloads, and individual VCF ZIP downloads. Imported contacts can be removed but editing them is deferred to v0.8; imported source rows remain unchanged. Imports are limited to 10 MiB, 50,000 rows, and 100 columns. The current Vitest suite passes 48 tests and the production build succeeds. Manual browser acceptance, target-application compatibility, privacy inspection, and comprehensive WCAG AA contrast verification remain pending. Run tests with `npm.cmd test` or `npm.cmd run test:watch`.
 
 Email normalization trims surrounding whitespace and lowercases only the domain, preserving local-part case, aliases, and dots. Phone normalization removes common visual separators and retains leading plus signs, leading zeros, and recognized extensions as `;ext=digits`; it does not infer country codes or silently remove unexpected characters. Email and phone validation checks common syntax only, not email deliverability, full RFC compliance, real-number assignment, or regional validity. Original source values remain preserved alongside optional normalized values.
 
@@ -98,7 +98,7 @@ The stack below is in use or planned by milestone. Dependency versions and revie
 | TEC-01 | Review every proposed dependency before installation. | Papa Parse 5.7.2 (MIT, npm), SheetJS CE 0.20.3 (Apache-2.0, official SheetJS CDN tarball), and @types/papaparse 5.5.3 (MIT, npm) were reviewed for purpose, licensing, security findings, browser compatibility, and cost before installation. |
 | TEC-02 | Build the interface with React, TypeScript, Vite, and Tailwind CSS. | Verify React components use TypeScript and Tailwind styles. Type checking and the Vite production build succeed, and the static build renders all three tools. |
 | TEC-03 | Use Papa Parse for CSV and SheetJS Community Edition for spreadsheets. | Papa Parse handles local CSV parsing/export and SheetJS CE handles local XLSX parsing/export. Utility tests cover fictional CSV/XLSX data, mapping, malformed inputs, limits, and formula protections. |
-| TEC-04 | Use JSZip for ZIP generation. | Verify the archive in CRD-07 is generated in the browser using JSZip and can be extracted successfully. |
+| TEC-04 | Use a reviewed browser-compatible library for ZIP generation. | Verify the archive in CRD-07 is generated locally in the browser using fflate 0.8.4 and can be extracted successfully. |
 | TEC-05 | Use Vitest for automated testing. | The documented test command runs the critical processing suite in REL-06 through Vitest and reports zero failures. |
 | TEC-06 | Use Git and GitHub for version control. | At release, the GitHub repository contains the versioned source, tests, and documentation corresponding to the released application. |
 | TEC-07 | Plan for free static hosting on GitHub Pages. | Verify the production build loads from the intended Pages path, including its scripts and styles, and all tools work without server-side processing or paid hosting. |
