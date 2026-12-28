@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.1 · In progress**
+**Current milestone — v0.2 · Planned**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -32,7 +32,7 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ## v0.1 — Project Setup and Documentation
 
-**Status** — In progress
+**Status** — Complete
 
 **Objective** — Establish the workspace, collaboration rules, and an agreed baseline for development.
 
@@ -49,9 +49,9 @@ No requested milestone requires dropping a product requirement. The following ti
 - [x] Establish ROADMAP.md.
 - [x] Create README.md with the project purpose and current status. Add setup instructions once an application setup exists.
 - [x] Review the initial documentation together for consistency and working links.
-- [ ] With explicit approval, make the initial Git commit and push it to GitHub.
+- [x] With explicit approval, make the initial Git commit and push it to GitHub. Verify the approved Git operations succeeded.
 
-**Definition of done** — The environment and repository are verified, all four documents have been reviewed, and the approved initial commit is visible on the intended GitHub branch. Environment, repository, authentication, local Git identity, and documentation verification are complete. v0.1 remains in progress until the approved initial commit and push are complete.
+**Definition of done** — The environment and repository are verified, all four documents have been reviewed, and the approved initial commit is visible on the intended GitHub branch. Environment, repository, authentication, local Git identity, documentation verification, and the initial commit and push are complete.
 
 **Key concepts to learn** — How a local repository relates to a remote, how commits differ from pushes, and how acceptance criteria guide implementation.
 

@@ -28,7 +28,7 @@ These are project requirements for the planned product, not claims about functio
 
 ## Development status
 
-ContactKit is in **Milestone v0.1 — Project Setup and Documentation**. The development environment, GitHub repository, authentication, local Git identity, and four project documents have been verified. v0.1 remains in progress pending the approved initial commit and push. The application and its three tools have not been implemented.
+ContactKit has completed **Milestone v0.1 — Project Setup and Documentation**, including the verified initial GitHub commit and push. **Milestone v0.2 — Website Foundation** is next. The application and its three tools have not been implemented.
 
 See [ROADMAP.md](ROADMAP.md) for milestone progress and [REQUIREMENTS.md](REQUIREMENTS.md) for product scope and acceptance criteria.
 
