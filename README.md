@@ -10,11 +10,11 @@ Contact lists often arrive in inconsistent formats, contain duplicate or incompl
 
 ## Tools
 
-The Email Formatter and Contact Card Generator are implemented. Contact Book Comparison is in development.
+The Email Formatter and Contact Card Generator are implemented. Contact Book Comparison currently supports importing two separate contact datasets; matching and comparison are planned for v0.7.
 
 - **Email Formatter** — Paste email lists or import CSV/XLSX files locally, choose worksheets and map columns, review validation and duplicates, sort and deduplicate output, copy with a chosen separator, and download CSV/XLSX.
 - **Contact Card Generator** — Create contacts manually or import CSV/XLSX locally, map fields including multiple labeled email and phone columns, review and validate paginated previews, and export individual or combined vCard files or a ZIP archive. Imported source rows remain unchanged; editing imported contacts is deferred to v0.8.
-- **Contact Book Comparison** — Compare an existing VCF contact book with incoming contacts, review exact and possible matches and conflicts, select new contacts, and export VCF or CSV results.
+- **Contact Book Comparison** — Load an existing VCF contact book and a separate incoming CSV, XLSX, or VCF dataset. Review contact counts, paginated previews, validation errors, and VCF import diagnostics. CSV/XLSX imports support worksheet selection and field mapping, including multiple email and phone columns. Matching and comparison are not implemented yet.
 
 ## Themes
 
@@ -22,11 +22,11 @@ The website offers five selectable themes: Sunset, Ocean, Sage, Lavender, and Mi
 
 ## Development status
 
-Milestones **v0.2 — Website Foundation**, **v0.3 — Contact Data Model**, **v0.4 — Email and Data Formatter**, and **v0.5 — Contact Card Generator** are implemented. The full Vitest suite passes 48 tests and `npm.cmd run build` succeeds. Manual browser acceptance checks, compatibility checks, privacy inspection, and comprehensive WCAG AA contrast verification remain pending; automated results do not imply those checks passed. **v0.6 — Contact Book Import** is next.
+Milestones **v0.2 — Website Foundation** through **v0.6 — Contact Book Import** are implemented. VCF import supports vCard 2.1, 3.0, and 4.0 common fields, folded lines, Unicode, and selected common encodings. Unsupported encoded fields and malformed records are reported; base64 contact fields are not supported. Imports are limited to 10 MiB and 50,000 rows or contacts; CSV/XLSX files are also limited to 100 columns. The full Vitest suite passes 53 tests and `npm.cmd run build` succeeds. Manual browser acceptance, contact-application compatibility, privacy inspection, and comprehensive WCAG AA contrast checks remain pending. **v0.7 — Contact Comparison Engine** is next; no matching or comparison results are available yet.
 
 ## Planned technology
 
-React, TypeScript, Vite, and Tailwind CSS are the application stack. Vitest is used for automated tests. Papa Parse 5.7.2 (MIT, npm) handles CSV, SheetJS Community Edition 0.20.3 (Apache-2.0, official SheetJS CDN tarball) handles XLSX, and fflate 0.8.4 (MIT, npm) generates ZIP archives locally. Papa Parse TypeScript declarations 5.5.3 are a development dependency. Imports are limited to 10 MiB, 50,000 rows, and 100 columns. GitHub Pages is the planned free hosting platform.
+React, TypeScript, Vite, and Tailwind CSS are the application stack. Vitest is used for automated tests. Papa Parse 5.7.2 (MIT, npm) handles CSV, SheetJS Community Edition 0.20.3 (Apache-2.0, official SheetJS CDN tarball) handles XLSX, and fflate 0.8.4 (MIT, npm) generates ZIP archives locally. Papa Parse TypeScript declarations 5.5.3 are a development dependency. Imports are limited to 10 MiB and 50,000 rows or contacts; tabular files are limited to 100 columns. GitHub Pages is the planned free hosting platform.
 
 Run `npm.cmd test` for a single test run or `npm.cmd run test:watch` for watch mode. Email normalization trims surrounding whitespace and lowercases only the domain; it preserves local-part case, aliases, and dots. Phone normalization removes common separators and retains leading plus signs, leading zeros, and recognized extensions. Validation checks common syntax only: it does not establish email deliverability, full RFC compliance, or real phone number assignment or regional validity. Phone country codes are not inferred. Original values are retained.
 

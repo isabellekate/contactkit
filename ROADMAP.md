@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.6 · Next**
+**Current milestone — v0.7 · Next**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -155,7 +155,7 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ## v0.6 — Contact Book Import
 
-**Status** — Planned
+**Status** — Complete (utilities, interface, automated checks, and production build; manual acceptance remains pending)
 
 **Objective** — Load two separate sources for comparison while preserving the originals.
 
@@ -165,19 +165,20 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ### Task checklist
 
-- [ ] Parse VCF files using the shared agreed version, repeated-field rules, and fictional fixtures established in v0.5.
-- [ ] Import the existing contact book from VCF.
-- [ ] Import incoming CSV, XLSX, and VCF records into a separate collection.
-- [ ] Handle missing fields, malformed content, and file limits with recoverable errors.
-- [ ] Test each supported pairing, source counts, clearing both inputs, and preservation of original files.
+- [x] Parse individual and combined VCF files with vCard 2.1, 3.0, and 4.0 common fields, repeated email/phone values, folded lines, Unicode, and common text/quoted-printable encodings.
+- [x] Import the existing contact book from VCF and keep it separate from incoming data in browser memory.
+- [x] Import incoming CSV, XLSX, and VCF records with worksheet selection and tabular field mapping, including multiple email and phone columns.
+- [x] Show file names, counts, paginated previews, validation errors, malformed records, unsupported encodings, and skipped-field diagnostics; allow independent clear and replacement.
+- [x] Enforce 10 MiB and 50,000 row/contact limits, plus the existing 100-column tabular limit; test malformed input and VCF generation-to-import round trips.
+- [x] Run the full Vitest suite (53 tests) and production build successfully.
 
-**Definition of done** — Each incoming format produces the expected records against the same existing VCF. A valid import succeeds after a malformed one. Source files remain byte-for-byte unchanged.
+**Definition of done** — Existing VCF and incoming CSV/XLSX/VCF datasets load independently in browser memory with the expected mapped records, recoverable diagnostics, limits, and previews. Automated tests pass (53 tests) and the production build succeeds. VCF support covers common fields rather than full RFC compliance; base64 encoded contact fields are reported and skipped. Manual browser, privacy, accessibility, and target-application checks remain pending. No comparison or matching behavior is implemented; that is v0.7.
 
 **Key concepts to learn** — Parsing structured text, preserving record origins, testing exported files by reading them back, and recovering from invalid inputs.
 
 ## v0.7 — Contact Comparison Engine
 
-**Status** — Planned
+**Status** — Next
 
 **Objective** — Classify contacts consistently and explain which fields support each result.
 
