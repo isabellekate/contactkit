@@ -1,0 +1,12 @@
+ContactKit third-party runtime notices
+
+These packages are included in ContactKit's production JavaScript bundle. Their licenses apply to their respective packages and remain separate from ContactKit's MIT license. The complete original license texts are available in the THIRD_PARTY_LICENSES/ directory beside this file.
+
+fflate 0.8.4 — MIT — https://github.com/101arrowz/fflate
+Papa Parse 5.7.2 — MIT — https://github.com/mholt/PapaParse
+React 19.3.1 — MIT — https://github.com/facebook/react
+React DOM 19.3.1 — MIT — https://github.com/facebook/react
+Scheduler 0.28.0 — MIT — https://github.com/facebook/react
+SheetJS Community Edition (xlsx) 0.20.3 — Apache-2.0 — https://sheetjs.com/
+
+No third-party source has been relicensed by ContactKit.

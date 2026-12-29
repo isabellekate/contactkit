@@ -94,10 +94,10 @@ export function PrivacyPage() {
       </PrivacySection>
 
       <PrivacySection title="Source-code transparency" icon="code">
-        <p>When the ContactKit source repository is publicly available, you can inspect the code that handles imports, processing, storage, and exports. Source visibility helps review how a version works, but does not itself guarantee that every deployment matches that source.</p>
+        <p>The ContactKit source is prepared for public release under the MIT License. The intended website is <a className="font-semibold text-accent underline" href="https://isabellekate.github.io/contactkit/">isabellekate.github.io/contactkit</a>; production deployment and verification are pending. Source visibility helps review how a version works, but does not itself guarantee that every deployment matches that source.</p>
       </PrivacySection>
     </div>
 
-    <p className="text-sm text-secondary">Last updated December 29, 2026.</p>
+    <p className="text-sm text-secondary">Last updated December 29, 2026. ContactKit 1.0.0 deployment verification is pending.</p>
   </Container>;
 }
