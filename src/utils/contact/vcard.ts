@@ -1,5 +1,6 @@
 import type { Contact, ContactValue, ValidationResult } from "../../types/contact";
 import { getDisplayName, validateContact } from "./contact";
+import { sanitizeFilename } from "../safeFilename";
 
 /** Generation failure with validation details for malformed populated values. */
 export class VCardGenerationError extends Error {
@@ -115,14 +116,7 @@ export function generateCombinedVCard(contacts: readonly Contact[]): string {
 
 /** Creates a filesystem-safe filename from a contact's display name. */
 export function getVCardFilename(contact: Contact): string {
-  const base = getDisplayName(contact)
-    .normalize("NFKC")
-    .replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, "_")
-    .replace(/[. ]+$/g, "")
-    .replace(/\s+/g, " ")
-    .slice(0, 120)
-    .trim();
-  return `${base || "contact"}.vcf`;
+  return `${sanitizeFilename(getDisplayName(contact), "contact")}.vcf`;
 }
 
 /** Triggers a user-initiated, browser-local VCF download. */
@@ -138,7 +132,7 @@ export function downloadCombinedVCard(contacts: readonly Contact[], filename = "
 }
 
 function downloadBlob(blob: Blob, filename: string): void {
-  const safeFilename = filename.replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, "_").replace(/[. ]+$/g, "") || "contacts.vcf";
+  const safeFilename = sanitizeFilename(filename, "contacts.vcf");
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;

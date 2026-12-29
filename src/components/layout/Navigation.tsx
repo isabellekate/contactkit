@@ -5,9 +5,15 @@ export const destinations = [
   { id: 'email-formatter', label: 'Email Formatter' },
   { id: 'contact-cards', label: 'Contact Cards' },
   { id: 'contact-comparison', label: 'Contact Comparison' },
+  { id: '/privacy', label: 'Privacy & Security' },
 ] as const
 
-export type PageId = (typeof destinations)[number]['id']
+export const utilityDestinations = [
+  { id: '/help', label: 'Help' },
+  { id: '/about', label: 'About' },
+] as const
+
+export type PageId = (typeof destinations)[number]['id'] | (typeof utilityDestinations)[number]['id']
 
 function Links({ activePage }: { activePage: PageId }) {
   return <ul className="m-0 flex list-none flex-col gap-1 p-0 sm:flex-row sm:gap-2">{destinations.map(({ id, label }) => <li key={id}><a href={`#${id}`} aria-current={activePage === id ? 'page' : undefined} className={`block rounded-lg px-3 py-2 text-sm font-medium hover:bg-background focus-visible:outline-2 focus-visible:outline-focus ${activePage === id ? 'bg-background text-primary' : 'text-secondary'}`}>{label}</a></li>)}</ul>
@@ -24,5 +30,5 @@ export function Navigation({ activePage }: { activePage: PageId }) {
 }
 
 export function CurrentPageHeading({ activePage }: { activePage: PageId }): ReactNode {
-  return destinations.find(({ id }) => id === activePage)?.label ?? 'Home'
+  return [...destinations, ...utilityDestinations].find(({ id }) => id === activePage)?.label ?? 'Home'
 }

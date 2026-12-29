@@ -22,6 +22,8 @@ import {
   type TabularImport,
 } from "../utils/formatter/tableFiles";
 import type { Contact, ContactValue } from "../types/contact";
+import { sanitizeFilename } from "../utils/safeFilename";
+import { emailSampleEntries, downloadSampleFile, sampleXlsx } from "../utils/sampleData";
 
 type SourceMode = "paste" | "file";
 type MappingField = "email" | "firstName" | "lastName" | "organization" | "phone";
@@ -50,7 +52,7 @@ function downloadFile(name: string, content: BlobPart, type: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = name;
+  link.download = sanitizeFilename(name, "email-list-formatted");
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -138,6 +140,16 @@ export function EmailFormatterPage() {
 
   function clearFile() { setImported(null); setSelectedFile(null); setMapping({}); setSourceMode("paste"); setError(""); setNotice(""); }
 
+  function trySampleData() {
+    if ((pasteText !== "" || imported) && !window.confirm("Replace the current email list with the fictional sample data?")) return;
+    setPasteText(emailSampleEntries.join("\n")); setSourceMode("paste"); setImported(null); setSelectedFile(null); setMapping({}); setError(""); setNotice("Loaded 15 fictional sample entries. Review the validation and duplicate results below.");
+  }
+
+  async function downloadSample(format: "csv" | "xlsx") {
+    if (format === "csv") downloadSampleFile("contactkit-email-sample.csv", exportCsv(["Email"], emailSampleEntries.map((entry) => [entry])), "text/csv;charset=utf-8");
+    else { const bytes = await sampleXlsx(["Email"], emailSampleEntries.map((entry) => [entry])); const buffer = new ArrayBuffer(bytes.byteLength); new Uint8Array(buffer).set(bytes); downloadSampleFile("contactkit-email-sample.xlsx", buffer, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); }
+  }
+
   function getExportRows(): { headers: string[]; rows: string[][] } {
     if (sourceMode === "file" && imported) {
       const rows = processed.outputEntries.map((entry) => {
@@ -194,11 +206,12 @@ export function EmailFormatterPage() {
             Paste email addresses
             <textarea
               id="email-list-paste"
+              name="emailList"
               value={pasteText}
               onChange={(event) => { setPasteText(event.target.value); setSourceMode("paste"); setImported(null); setSelectedFile(null); setError(""); setNotice(""); }}
               placeholder={'ada@example.test\nlee@example.test'}
               aria-describedby="email-list-hint"
-              className="min-h-40 rounded-lg border border-border bg-surface px-3 py-2 text-base font-normal text-primary placeholder:text-secondary outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+              className="min-h-40 w-full min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-base font-normal text-primary placeholder:text-secondary outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
             />
             <span id="email-list-hint" className="font-normal text-secondary">Separate addresses with commas, semicolons, tabs, or new lines.</span>
           </label>
@@ -208,6 +221,11 @@ export function EmailFormatterPage() {
             {error && <Alert variant="error">{error}</Alert>}
             {notice && !error && <Alert variant="success">{notice}</Alert>}
           </div>
+        </div>
+        <div className="grid gap-2 border-t border-border pt-4 sm:flex sm:flex-wrap sm:items-center">
+          <Button type="button" variant="secondary" onClick={trySampleData}>Try sample data</Button>
+          <Button type="button" variant="outline" onClick={() => void downloadSample("csv")}>Download sample CSV</Button>
+          <Button type="button" variant="outline" onClick={() => void downloadSample("xlsx")}>Download sample XLSX</Button>
         </div>
       </Card>
 

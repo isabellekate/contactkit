@@ -2,7 +2,7 @@
 
 **Clean. Compare. Connect.**
 
-Version 1.0 scope · v0.8 Comparison Interface and Export complete; v0.9 Testing and Refinement next
+Version 1.0 scope · v0.9 Testing and Refinement complete; v1.0 deployment next
 
 ## 1. Product overview
 
@@ -10,7 +10,7 @@ ContactKit is a free, privacy-first web application for formatting, cleaning, co
 
 Each ID identifies one requirement across planning, implementation, and testing. In the requirement tables, the last column describes what a reviewer must observe to accept it. These are release targets. Open decisions after section 10 identify where a final test needs an agreed rule or reference example.
 
-The v0.3 shared contact model through v0.8 comparison interface and export workflow are implemented. Contact editing uses browser-memory working copies and preserves imported source values for restoration. Comparison selection allows valid New contacts and requires explicit review for possible matches, conflicts, and flagged incoming duplicates, including duplicates classified New. Existing and Invalid results are never eligible for contact downloads and have no review-to-select controls. Selection persists through filtering and pagination and affected selections are invalidated when source data or matching evidence changes. Selected eligible contacts download as combined VCF or individual VCFs in ZIP. The formula-protected CSV report includes all incoming contacts, classifications, match reasons, matched contact details, duplicate flags, and selection status. All processing stays local. The shared themed and keyboard-accessible file picker shows file requirements before import and filename, status, counts, Replace File, and Clear File after success. Comparison test results are 2 Existing, 4 New, 4 Possible Match, 1 Conflict, and 1 Invalid. The full Vitest suite passes 76 tests, the production build succeeds, and `git diff --check` is clean. Nine manual functional tests are confirmed. Browser acceptance, target-application compatibility, privacy inspection, responsive and keyboard acceptance, and comprehensive WCAG AA contrast verification remain pending. VCF parsing supports versions 2.1, 3.0, and 4.0 common fields, folded lines, Unicode, quoted-printable, and common text encodings. Unsupported encodings, skipped fields, and malformed records are reported; base64 encoded fields are skipped. VCF is not fully RFC-compliant. Imports are limited to 10 MiB and 50,000 rows or contacts; tabular files are limited to 100 columns. Run tests with `npm.cmd test` or `npm.cmd run test:watch`.
+The v0.9 milestone is complete. The suite passes 84 tests, the production build succeeds, and the application-code privacy audit found no contact-data requests, analytics, tracking cookies, or browser storage. Manual network, storage, and refresh checks confirmed local processing, no app persistence, and cleared in-memory data after refresh. Automated theme contrast tests pass across all five themes: tested text and button states meet 4.5:1; focus, border, and non-text indicators meet 3:1. Synthetic performance tests cover CSV and VCF import, normalization, and comparison at 10,000 and 49,999 records; they do not measure peak memory or every browser/workbook size. Filename sanitization and spreadsheet formula protection have automated coverage. Privacy & Security, Help & FAQ, and About pages are implemented. Fictional sample data and relevant downloadable CSV, XLSX, and VCF files are available. User-confirmed final browser functionality covers the tools and sample workflows. Full screen-reader testing, external contact-application compatibility, peak-memory testing, and production-hosting verification remain unverified for v1.0. Imports are limited to 10 MiB and 50,000 rows or contacts; tabular files are limited to 100 columns. VCF support covers common fields and is not fully RFC-compliant. Run tests with `npm.cmd test` or `npm.cmd run test:watch`.
 
 Email normalization trims surrounding whitespace and lowercases only the domain, preserving local-part case, aliases, and dots. Phone normalization removes common visual separators and retains leading plus signs, leading zeros, and recognized extensions as `;ext=digits`; it does not infer country codes or silently remove unexpected characters. Email and phone validation checks common syntax only, not email deliverability, full RFC compliance, real-number assignment, or regional validity. Original source values remain preserved alongside optional normalized values.
 
@@ -66,7 +66,7 @@ Email normalization trims surrounding whitespace and lowercases only the domain,
 
 ### Theme preferences
 
-ContactKit provides five selectable visual themes: Sunset, Ocean, Sage, Lavender, and Midnight. Sunset is the default. A selected theme applies immediately and remains active while the current page is open; reloading resets the selection to Sunset. Theme preferences are held in memory only and are not written to browser storage or sent to an external service. Theme contrast verification across text, controls, focus indicators, disabled states, and alerts is pending the v0.9 accessibility review.
+ContactKit provides five selectable visual themes: Sunset, Ocean, Sage, Lavender, and Midnight. Sunset is the default. A selected theme applies immediately and remains active while the current page is open; reloading resets the selection to Sunset. Theme preferences are held in memory only and are not written to browser storage or sent to an external service. Automated contrast results pass across all five themes: tested text and button states meet 4.5:1, and focus and border indicators meet 3:1. Full screen-reader testing remains unverified.
 
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
@@ -145,14 +145,14 @@ Use these checks to assess the complete release. Run them with fictional data an
 | Contact Card Generator | Manual entry, CSV, XLSX | Single VCF, combined VCF, ZIP of individual VCF files |
 | Contact Book Comparison | Existing VCF paired separately with incoming CSV, XLSX, and VCF | Selected new contacts in VCF, comparison report in CSV |
 
-### Open decisions and technical concerns
+### Deferred verification for v1.0
 
-Resolve these questions before implementing the affected behavior. The examples above establish minimum checks and leave the following policies open.
+These checks remain open for release verification; they do not block v0.9 completion.
 
 - **Input and cleanup (CRD-02 and later tools).** Formatter paste separators, email normalization/validation behavior, mapped fields, duplicate keys, and sort behavior are implemented in v0.4. Define remaining layouts and rules for later tools before implementing them.
 - **Matching and reports (CMP-02 through CMP-08).** Which phone regions and extensions are supported? Define when shared, missing, or contradictory identifiers imply an exact or possible match. Decide whether conflicts overlap other categories and whether the report covers all or selected rows. Specify report columns.
 - **vCard interoperability (CRD-04, CRD-08, CMP-01, CMP-07).** Choose supported import and export versions, validation method, and target contact applications. Define handling for repeated phone or email fields, unsupported properties, and incomplete names.
 - **File safety and fidelity (SEC-05, SEC-06).** The formatter limits files to 10 MiB, 50,000 rows, and 100 columns and neutralizes formula-like export text. Manual verification in the agreed spreadsheet applications, including legitimate international phone values and decompressed workbook behavior, remains pending.
 - **Privacy boundaries (SEC-01 through SEC-04, FMT-10).** Explicit user-initiated copying and downloading place data under user control outside the app. Define the user-facing notice and clearing behavior across tools. The app cannot guarantee removal of previously downloaded files or copies retained by the operating system.
-- **Usability and compatibility (PRD-02, UI-01 through UI-06, REL-07).** Agree on target browsers, viewport widths, accessibility standard, visual review reference, and usability test participants. Browser clipboard denial has an error message; manual browser verification remains pending.
+- **Usability and compatibility (PRD-02, UI-01 through UI-06, REL-07).** User-confirmed final browser functionality is recorded. Full screen-reader testing and external contact-application compatibility remain unverified. Production hosting has not been verified.
 - **Dependency and release readiness (TEC-01 through TEC-07).** The v0.4 CSV/XLSX dependencies have been reviewed. Future dependencies still require review. Publication and deployment require separate approval under [AGENTS.md](AGENTS.md).

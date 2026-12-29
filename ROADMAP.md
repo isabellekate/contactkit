@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.9 · Next**
+**Current milestone — v1.0 · Next**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -229,36 +229,36 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ## v0.9 — Testing and Refinement
 
-**Status** — Planned
+**Status** — Complete
 
 **Objective** — Verify the three tools together and independently, then fix defects before release.
 
 **Dependencies** — v0.2 through v0.8 provide the interface, processing functions, and complete workflows.
 
-**Requirement IDs** — PRD-02, FMT-01 through FMT-11, CRD-01 through CRD-08, CMP-01 through CMP-09, UI-01 through UI-06, SEC-01 through SEC-07, TEC-05, REL-01 through REL-07.
+**Requirement IDs** — PRD-02, FMT-01 through FMT-11, CRD-01 through CRD-08, CMP-01 through CMP-09, UI-01 through UI-06, SEC-01 through SEC-07, TEC-05, REL-01 through REL-06. REL-07 public hosting verification carries forward to v1.0.
 
-### Task checklist
+### Completed checklist
 
-- [ ] Run the full Vitest suite and every path in the requirements test matrix from fresh sessions.
-- [ ] Verify offline processing, inspect network traffic and browser storage, and test clearing and reloading.
-- [ ] Test spreadsheet formula safety in every CSV and XLSX output, including reports.
-- [ ] Test keyboard access, labels, focus, mobile and desktop layouts, and first-time use.
-- [ ] Verify WCAG AA contrast across every theme for text, controls, focus indicators, disabled states, and alerts; record any required color adjustments.
-- [ ] Measure larger fictional datasets against agreed performance targets.
-- [ ] Resolve outstanding bugs and repeat affected tests.
-- [ ] Improve error recovery and usability, then retest with malformed and corrected inputs.
+- [x] Run the full Vitest suite: 84 tests pass.
+- [x] Run the production build successfully and `git diff --check` cleanly.
+- [x] Audit application code for network requests, analytics, storage, contact logging, and persistence; no application contact-data transmission, analytics, tracking cookies, or browser storage were found.
+- [x] Confirm manual network, storage, and refresh privacy checks: contact processing stays local, app storage remains empty, and refresh clears in-memory working data.
+- [x] Verify tested WCAG AA contrast combinations across all five themes. Text and button states pass 4.5:1; focus, border, and non-text indicators pass 3:1.
+- [x] Complete UI polish, mobile responsiveness, keyboard labels and focus improvements, and user-confirmed final browser functionality.
+- [x] Add Privacy & Security, Help & FAQ, and About pages, plus fictional sample datasets, sample actions, and generated sample downloads.
+- [x] Cover filename sanitization, spreadsheet formula protection, and sample expected results with automated tests.
+- [x] Run synthetic import, normalization, and comparison measurements at 10,000 and 49,999 records.
 
-**Definition of done** — Record passing automated and manual results for the matrix, privacy, safety, accessibility, and agreed performance checks. Resolve outstanding defects and verify fixes. Check responsive behavior locally and reserve the public URL portion of REL-07 for v1.0.
+**Verification limits** — Synthetic timings do not establish peak-memory use or performance for every browser or workbook size. Full screen-reader testing, external contact application compatibility, peak-memory testing, and production hosting verification remain unverified and carry forward to v1.0. npm audit reported zero vulnerabilities at the time of the audit.
 
-**Key concepts to learn** — Regression testing, network and storage inspection, accessibility reviews, and measuring performance under repeatable conditions.
-
+**Definition of done** — Completed v0.9 implementation and checks are recorded above. User-confirmed browser functionality and manual network, storage, and refresh checks are confirmed. Unverified release checks remain explicitly assigned to v1.0.
 ## v1.0 — Public Release
 
 **Status** — Planned
 
 **Objective** — Publish a free, verified static application and a portfolio-ready source repository.
 
-**Dependencies** — v0.1 establishes the repository and documentation. v0.9 verifies the features from v0.2 through v0.8.
+**Dependencies** — v0.1 establishes the repository and documentation. v0.9 is complete; v1.0 verifies deployment, public source readiness, and remaining external compatibility checks.
 
 **Requirement IDs** — PRD-01, PRD-02, SEC-01 through SEC-07, TEC-01 through TEC-07, CON-01 through CON-03, OUT-01 through OUT-05, REL-01 through REL-07.
 

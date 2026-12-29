@@ -73,6 +73,7 @@ describe("vCard 3.0 generation", () => {
     generateVCard(source);
     expect(source).toEqual(before);
     expect(getVCardFilename({ ...card, displayName: value("../Zoë: Example? ") })).toBe(".._Zoë_ Example_.vcf");
+    expect(getVCardFilename({ ...card, displayName: value("CON") })).toBe("_CON.vcf");
     expect(getVCardFilename({ ...card, displayName: value("   ") })).toBe("Zoë M. Example.vcf");
   });
 

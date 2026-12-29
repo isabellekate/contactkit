@@ -149,7 +149,7 @@ function assertExportDimensions(headers: readonly string[], rows: readonly (read
 }
 
 function protectFormula(value: string): string {
-  return /^[\u0000-\u0020]*[=+\-@]/.test(value) ? `'${value}` : value;
+  return /^\s*[=+\-@]/u.test(value) ? `'${value}` : value;
 }
 
 /** Serializes CSV and neutralizes formula-like cells while preserving other text. */

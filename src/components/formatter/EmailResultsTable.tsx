@@ -27,10 +27,10 @@ export function EmailResultsTable({ result, contacts }: { result: EmailFormatter
         <h2 className="text-lg font-semibold text-primary">Entry results</h2>
         <p className="text-sm text-secondary">Showing {start.toLocaleString()}–{end.toLocaleString()} of {result.entries.length.toLocaleString()} entries. Original email text is preserved.</p>
       </div>
-      {pageCount > 1 && <nav aria-label="Email results pages" className="flex items-center gap-2">
-        <Button type="button" variant="secondary" className="min-h-9 px-3" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</Button>
+      {pageCount > 1 && <nav aria-label="Email results pages" className="grid grid-cols-1 gap-2 sm:flex sm:items-center">
+        <Button type="button" variant="secondary" className="min-h-9 w-full px-3 sm:w-auto" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</Button>
         <span className="text-sm text-secondary">Page {currentPage + 1} of {pageCount}</span>
-        <Button type="button" variant="secondary" className="min-h-9 px-3" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Next</Button>
+        <Button type="button" variant="secondary" className="min-h-9 w-full px-3 sm:w-auto" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Next</Button>
       </nav>}
     </div>
     {result.entries.length === 0 ? <p className="rounded-lg border border-border bg-background p-4 text-sm text-secondary">Paste an email list or import a file to see validation results here.</p> : <div className="max-h-[32rem] overflow-auto rounded-lg border border-border">

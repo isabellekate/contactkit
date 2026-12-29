@@ -78,14 +78,16 @@ describe("tabular import, mapping, export, and clipboard utilities", () => {
 
   it("protects formula-like values in CSV and XLSX exports", async () => {
     const headers = ["Email", "Note"];
-    const rows = [["ada@example.test", "=HYPERLINK(\"https://bad.test\")"], ["+start@example.test", "safe"]];
+    const rows = [["ada@example.test", "=HYPERLINK(\"https://bad.test\")"], ["+start@example.test", "safe"], ["fictional@example.test", "\u00a0=1+1"], ["sample@example.test", "\ufeff@SUM(A1)"]];
     const csv = exportCsv(headers, rows);
     expect(csv).toContain("'=HYPERLINK(");
     expect(csv).toContain("'+start@example.test");
+    expect(csv).toContain("'\u00a0=1+1");
+    expect(csv).toContain("'\ufeff@SUM(A1)");
 
     const bytes = await exportXlsx(headers, rows);
     const imported = await importXlsxFile(file("export.xlsx", bytes));
-    expect(imported.rows).toEqual([["ada@example.test", "'=HYPERLINK(\"https://bad.test\")"], ["'+start@example.test", "safe"]]);
+    expect(imported.rows).toEqual([["ada@example.test", "'=HYPERLINK(\"https://bad.test\")"], ["'+start@example.test", "safe"], ["fictional@example.test", "'\u00a0=1+1"], ["sample@example.test", "'\ufeff@SUM(A1)"]]);
   });
 
   it("rejects damaged workbooks and invalid export dimensions", async () => {

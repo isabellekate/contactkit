@@ -1,4 +1,5 @@
 import { zipSync, strToU8 } from "fflate";
+import { sanitizeFilename } from "../safeFilename";
 import type { Contact, ContactValue } from "../../types/contact";
 import { createContact, getDisplayName, isEmptyContact, validateContact } from "./contact";
 import { generateVCard } from "./vcard";
@@ -68,7 +69,7 @@ export function validateCard(contact: Contact): { valid: boolean; errors: string
 export function uniqueVCardFilenames(contacts: readonly Contact[]): string[] {
   const used = new Set<string>();
   return contacts.map((contact) => {
-    const raw = getDisplayName(contact).normalize("NFKC").replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, "_").replace(/[. ]+$/g, "").trim().slice(0, 110) || "contact";
+    const raw = sanitizeFilename(getDisplayName(contact), "contact", 110);
     let name = `${raw}.vcf`, suffix = 2;
     while (used.has(name.toLocaleLowerCase())) name = `${raw} (${suffix++}).vcf`;
     used.add(name.toLocaleLowerCase());
