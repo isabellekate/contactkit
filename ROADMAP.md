@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.7 · Next**
+**Current milestone — v0.8 · Next**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -26,7 +26,7 @@ No requested milestone requires dropping a product requirement. The following ti
 
 - **Dependency review.** Waiting until v1.0 for the first license review would conflict with TEC-01. Before each installation, document version, source, need, licensing, security, compatibility, cost, and outcome. Resolve blockers first. Repeat the license review at release.
 - **Privacy and safety.** The app must not automatically persist or externally transmit contact data. Explicit user-initiated downloads and clipboard copies are allowed and place data under user control outside the app. Apply SEC-01 through SEC-07 as features are built. Keep working contact data in browser memory, support clearing imported data, and use fictional examples throughout. Protect spreadsheet exports starting in v0.4 and reports in v0.8. Repeat the checks in v0.9.
-- **Comparison scope.** FMT-07 covers user-controlled duplicate removal. CMP-03 through CMP-06 do not specify whether v0.7 should flag duplicates within either source or across sources. Agree on cases and category overlap before coding. Detection never authorizes deletion or automatic merging of uncertain matches.
+- **Comparison scope.** v0.7 flags repeated identifiers within incoming records for review. Each incoming record receives one classification. Detection never authorizes deletion or automatic merging of uncertain matches.
 - **Acceptance decisions.** Resolve the open questions at the end of REQUIREMENTS.md before implementing affected behavior. In particular, agree on browser and accessibility targets, normalization rules, file limits, vCard versions and target applications, and report scope. Define dataset sizes and performance targets before v0.9. The requirements give no speed threshold.
 - **Release scope.** OUT-01 through OUT-05 remain excluded. The open-source license choice needs review against dependency terms. Public access under REL-07 can be verified only after approved deployment.
 
@@ -178,7 +178,7 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ## v0.7 — Contact Comparison Engine
 
-**Status** — Next
+**Status** — Complete (engine, interface, automated checks, and production build; manual acceptance remains pending)
 
 **Objective** — Classify contacts consistently and explain which fields support each result.
 
@@ -188,19 +188,21 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ### Task checklist
 
-- [ ] Implement exact matching using agreed identifiers.
-- [ ] Detect possible matches and keep them distinct from exact matches.
-- [ ] Identify duplicates and conflicting fields while retaining both source values.
-- [ ] Categorize existing and new contacts and account for every incoming record.
-- [ ] Test the engine independently of the interface with fictional shared, missing, and contradictory identifiers.
+- [x] Implement indexed matching using normalized emails, phones, and name candidates.
+- [x] Classify incoming records as Existing, New, Possible Match, Conflict, or Invalid, with human-readable reasons and matched contact IDs.
+- [x] Identify repeated incoming identifiers, multiple candidates, and conflicting identity evidence while retaining source values.
+- [x] Add comparison results with summary counts, pagination, classification filtering, search, and matched-contact inspection.
+- [x] Invalidate displayed results when either source dataset or incoming mapping changes; include loading, empty, and error states.
+- [x] Test classifications, ambiguous matches, duplicate identifiers, empty datasets, multiple values, and immutability with fictional fixtures.
+- [x] Run the full Vitest suite (64 tests) and production build successfully.
 
-**Definition of done** — Vitest reproduces the agreed classifications and conflict details, accounts for every incoming row under the agreed overlap rules, and verifies that uncertain pairs stay separate and source records remain unchanged.
+**Definition of done** — The engine and comparison results interface are implemented. All 64 automated tests pass and the production build succeeds. Processing remains local and source contacts are unchanged. Manual browser, privacy, accessibility, responsive, and target-application checks remain pending. Contact editing, merging, selection, and selective VCF/CSV exports remain deferred to v0.8; no export behavior is claimed here.
 
 **Key concepts to learn** — Matching rules, lookup tables, ambiguous identifiers, and testing business logic separately from React.
 
 ## v0.8 — Comparison Interface and Export
 
-**Status** — Planned
+**Status** — Next
 
 **Objective** — Let users review matches and conflicts before choosing what to export.
 
@@ -210,8 +212,8 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ### Task checklist
 
-- [ ] Build the two-source comparison workflow with import guidance and a clear option.
-- [ ] Display summary counts and explain any overlapping categories.
+- [ ] Complete comparison workflow polish and confirm source clearing behavior.
+- [ ] Explain that result categories are mutually exclusive and reconcile summary counts.
 - [ ] Support review, selection, and deselection of individual contacts.
 - [ ] Show conflicting values side by side and clearly distinguish uncertain matches.
 - [ ] Export only selected new contacts as VCF.

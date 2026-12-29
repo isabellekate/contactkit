@@ -10,11 +10,11 @@ Contact lists often arrive in inconsistent formats, contain duplicate or incompl
 
 ## Tools
 
-The Email Formatter and Contact Card Generator are implemented. Contact Book Comparison currently supports importing two separate contact datasets; matching and comparison are planned for v0.7.
+The Email Formatter, Contact Card Generator, and v0.7 Contact Comparison Engine are implemented. The comparison tool loads separate existing and incoming datasets, classifies incoming contacts, and supports review in the browser.
 
 - **Email Formatter** — Paste email lists or import CSV/XLSX files locally, choose worksheets and map columns, review validation and duplicates, sort and deduplicate output, copy with a chosen separator, and download CSV/XLSX.
 - **Contact Card Generator** — Create contacts manually or import CSV/XLSX locally, map fields including multiple labeled email and phone columns, review and validate paginated previews, and export individual or combined vCard files or a ZIP archive. Imported source rows remain unchanged; editing imported contacts is deferred to v0.8.
-- **Contact Book Comparison** — Load an existing VCF contact book and a separate incoming CSV, XLSX, or VCF dataset. Review contact counts, paginated previews, validation errors, and VCF import diagnostics. CSV/XLSX imports support worksheet selection and field mapping, including multiple email and phone columns. Matching and comparison are not implemented yet.
+- **Contact Book Comparison** — Load an existing VCF contact book and a separate incoming CSV, XLSX, or VCF dataset. Compare locally and review Existing, New, Possible Match, Conflict, and Invalid results with counts, reasons, contact IDs, duplicate flags, and expandable matched-contact details. Filter by classification, search names/emails/phones, and page through results. CSV/XLSX imports support worksheet selection and field mapping, including multiple email and phone columns. Editing, merging, selection, and exports are deferred to v0.8.
 
 ## Themes
 
@@ -22,7 +22,7 @@ The website offers five selectable themes: Sunset, Ocean, Sage, Lavender, and Mi
 
 ## Development status
 
-Milestones **v0.2 — Website Foundation** through **v0.6 — Contact Book Import** are implemented. VCF import supports vCard 2.1, 3.0, and 4.0 common fields, folded lines, Unicode, and selected common encodings. Unsupported encoded fields and malformed records are reported; base64 contact fields are not supported. Imports are limited to 10 MiB and 50,000 rows or contacts; CSV/XLSX files are also limited to 100 columns. The full Vitest suite passes 53 tests and `npm.cmd run build` succeeds. Manual browser acceptance, contact-application compatibility, privacy inspection, and comprehensive WCAG AA contrast checks remain pending. **v0.7 — Contact Comparison Engine** is next; no matching or comparison results are available yet.
+Milestones **v0.2 — Website Foundation** through **v0.7 — Contact Comparison Engine** are implemented. The comparison engine indexes normalized email, phone, and name values. Exact normalized email/phone matches can be Existing when identity evidence does not conflict. Similar names, email candidates that differ by letter case, local/international phone variants, and repeated incoming identifiers are review candidates. Identifiers pointing to multiple existing records or conflicting name evidence are Conflict. Invalid incoming contacts are reported separately. Names alone are never exact identifiers, phone country codes are not inferred, and uncertain records are never merged automatically. Matching heuristics do not establish identity, deliverability, or regional phone validity. Results include summary counts, filtering, search, pagination, reasons, IDs, and matched-contact inspection. Contact processing stays browser-local and source records remain unchanged. VCF import supports vCard 2.1, 3.0, and 4.0 common fields, folded lines, Unicode, and selected common encodings. Unsupported encoded fields and malformed records are reported; base64 contact fields are not supported. Imports are limited to 10 MiB and 50,000 rows or contacts; CSV/XLSX files are also limited to 100 columns. The full Vitest suite passes 64 tests and `npm.cmd run build` succeeds. Manual browser acceptance, contact-application compatibility, privacy inspection, and comprehensive WCAG AA contrast checks remain pending. **v0.8 — Comparison Interface and Export** is next; contact selection and VCF/CSV comparison exports are not implemented.
 
 ## Planned technology
 

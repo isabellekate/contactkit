@@ -6,6 +6,7 @@ import { Card } from "../components/ui/Card";
 import { Container } from "../components/ui/Container";
 import type { Contact } from "../types/contact";
 import { getDisplayName, validateContact } from "../utils/contact/contact";
+import { compareContacts, type ComparisonClassification, type ContactComparison } from "../utils/contact/compare";
 import {
   cardFields,
   contactFromMappedColumns,
@@ -23,6 +24,31 @@ type IncomingData =
   | { kind: "table"; file: File; data: TabularImport; mapping: CardMapping };
 
 const PAGE_SIZE = 25;
+const classifications: { value: ComparisonClassification | "all"; label: string }[] = [
+  { value: "all", label: "All classifications" },
+  { value: "existing", label: "Existing" },
+  { value: "new", label: "New" },
+  { value: "possible-match", label: "Possible Match" },
+  { value: "conflict", label: "Conflict" },
+  { value: "invalid", label: "Invalid" },
+];
+
+function values(contact: Contact, field: "emails" | "phones"): string {
+  return contact[field].map((value) => value.original).filter(Boolean).join(", ") || "—";
+}
+
+function classificationLabel(classification: ComparisonClassification): string {
+  return classifications.find((item) => item.value === classification)?.label ?? classification;
+}
+
+function ResultContactDetails({ contact, title }: { contact: Contact; title: string }) {
+  return <article className="grid gap-1 rounded-lg border border-border bg-background p-3 text-sm">
+    <h5 className="font-semibold text-primary">{title}: {getDisplayName(contact)}</h5>
+    <p className="break-words text-secondary">Email: {values(contact, "emails")}</p>
+    <p className="break-words text-secondary">Phone: {values(contact, "phones")}</p>
+    <p className="break-all text-xs text-secondary">Contact ID: {contact.id}</p>
+  </article>;
+}
 
 function ContactPreview({ contact }: { contact: Contact }) {
   const validation = validateContact(contact);
@@ -76,6 +102,13 @@ export function ContactComparisonPage() {
   const [incomingError, setIncomingError] = useState("");
   const [existingPage, setExistingPage] = useState(1);
   const [incomingPage, setIncomingPage] = useState(1);
+  const [comparisonSnapshot, setComparisonSnapshot] = useState<{ existingSource: ExistingData; incomingSource: IncomingData; results: ContactComparison[] } | null>(null);
+  const [comparing, setComparing] = useState(false);
+  const [comparisonError, setComparisonError] = useState("");
+  const [classificationFilter, setClassificationFilter] = useState<ComparisonClassification | "all">("all");
+  const [search, setSearch] = useState("");
+  const [resultsPage, setResultsPage] = useState(1);
+  const [expandedResults, setExpandedResults] = useState<Set<string>>(new Set());
 
   const incomingContacts = useMemo(() => {
     if (!incoming) return [];
@@ -124,7 +157,57 @@ export function ContactComparisonPage() {
   function clearExisting() { setExisting(null); setExistingError(""); setExistingPage(1); }
   function clearIncoming() { setIncoming(null); setIncomingError(""); setIncomingPage(1); }
 
-  const existingContacts = existing?.contacts.map(({ contact }) => contact) ?? [];
+  const existingContacts = useMemo(() => existing?.contacts.map(({ contact }) => contact) ?? [], [existing]);
+  const currentComparison = comparisonSnapshot?.existingSource === existing && comparisonSnapshot?.incomingSource === incoming ? comparisonSnapshot.results : null;
+  const incomingById = useMemo(() => new Map(incomingContacts.map((contact) => [contact.id, contact])), [incomingContacts]);
+  const existingById = useMemo(() => new Map(existingContacts.map((contact) => [contact.id, contact])), [existingContacts]);
+  const comparisonCounts = useMemo(() => {
+    const counts: Record<ComparisonClassification, number> = { existing: 0, new: 0, "possible-match": 0, conflict: 0, invalid: 0 };
+    currentComparison?.forEach(({ classification }) => { counts[classification]++; });
+    return counts;
+  }, [currentComparison]);
+  const duplicateIncomingIds = useMemo(() => {
+    const ids = new Set<string>();
+    currentComparison?.forEach((result) => {
+      if (result.reasons.some((reason) => reason.startsWith("Incoming contact repeats an identifier from "))) {
+        ids.add(result.incomingContactId);
+        result.matchedContactIds.forEach((id) => { if (incomingById.has(id)) ids.add(id); });
+      }
+    });
+    return ids;
+  }, [currentComparison, incomingById]);
+  const filteredResults = useMemo(() => {
+    const needle = search.trim().toLocaleLowerCase();
+    return (currentComparison ?? []).filter((result) => {
+      if (classificationFilter !== "all" && result.classification !== classificationFilter) return false;
+      if (!needle) return true;
+      const incomingContact = incomingById.get(result.incomingContactId);
+      const matchedContacts = result.matchedContactIds.map((id) => existingById.get(id) ?? incomingById.get(id)).filter((item): item is Contact => Boolean(item));
+      const searchable = [incomingContact, ...matchedContacts].filter((item): item is Contact => Boolean(item)).flatMap((item) => [getDisplayName(item), ...item.emails.map((value) => value.original), ...item.phones.map((value) => value.original)]);
+      return searchable.some((value) => value.toLocaleLowerCase().includes(needle));
+    });
+  }, [currentComparison, classificationFilter, search, incomingById, existingById]);
+  const resultsPageCount = Math.max(1, Math.ceil(filteredResults.length / PAGE_SIZE));
+  const safeResultsPage = Math.min(resultsPage, resultsPageCount);
+  const visibleResults = filteredResults.slice((safeResultsPage - 1) * PAGE_SIZE, safeResultsPage * PAGE_SIZE);
+
+  async function runComparison() {
+    if (!existing || !incoming) return;
+    setComparing(true);
+    setComparisonError("");
+    setResultsPage(1);
+    setExpandedResults(new Set());
+    try {
+      // Yield once so the busy state is announced before processing starts.
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+      const results = compareContacts(existing.contacts.map(({ contact }) => contact), incomingContacts);
+      setComparisonSnapshot({ existingSource: existing, incomingSource: incoming, results });
+    } catch (error) {
+      setComparisonError(error instanceof Error ? error.message : "Comparison could not be completed. Please try again.");
+    } finally {
+      setComparing(false);
+    }
+  }
   const tableData = incoming?.kind === "table" ? incoming.data : null;
   const tableMapping = incoming?.kind === "table" ? incoming.mapping : null;
   const updateMapping = (update: (mapping: CardMapping) => CardMapping) => {
@@ -136,7 +219,7 @@ export function ContactComparisonPage() {
     <header className="grid gap-3">
       <p className="text-sm font-semibold uppercase tracking-wide text-accent">Clean. Compare. Connect.</p>
       <h1 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Contact Comparison</h1>
-      <p className="max-w-2xl leading-relaxed text-secondary">Load an existing VCF contact book and a separate incoming contact list. Files are read and processed locally in this browser; comparison tools will be added in a later milestone.</p>
+      <p className="max-w-2xl leading-relaxed text-secondary">Load an existing VCF contact book and a separate incoming contact list. Files are read and compared locally in this browser.</p>
     </header>
 
     <div className="grid min-w-0 gap-6 xl:grid-cols-2">
@@ -182,6 +265,75 @@ export function ContactComparisonPage() {
         </div>}
       </Card>
     </div>
-    <Alert variant="info">Both collections are kept separate in memory for this page session. No matching or comparison is performed here.</Alert>
+    <Card className="grid min-w-0 gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 className="text-xl font-semibold text-primary">Comparison results</h2><p className="mt-1 text-sm text-secondary">Compare loaded contacts and review each result. No contacts are changed or merged.</p></div>
+        {existing && incoming && <Button type="button" onClick={() => void runComparison()} disabled={existingLoading || incomingLoading || comparing}>
+          {comparing ? "Comparing contacts…" : "Compare Contacts"}
+        </Button>}
+      </div>
+      {!existing || !incoming ? <Alert variant="info">Load both datasets to compare contacts.</Alert> : null}
+      {(existingLoading || incomingLoading) && <Alert variant="info" aria-live="polite">A contact dataset is loading. Comparison is available when loading finishes.</Alert>}
+      {comparing && <Alert variant="info" aria-live="polite" aria-busy="true">Comparing contacts locally…</Alert>}
+      {comparisonError && <Alert variant="error">{comparisonError} You can try comparing again.</Alert>}
+      {currentComparison && <>
+        <dl aria-label="Comparison summary" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {classifications.filter((item): item is { value: ComparisonClassification; label: string } => item.value !== "all").map(({ value, label }) => <div key={value} className="rounded-lg border border-border bg-background p-3">
+            <dt className="text-sm text-secondary">{label}</dt><dd className="mt-1 text-2xl font-semibold text-primary">{comparisonCounts[value]}</dd>
+          </div>)}
+        </dl>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label htmlFor="comparison-filter" className="grid gap-1 text-sm font-medium text-primary">Filter by classification
+            <select id="comparison-filter" value={classificationFilter} onChange={(event) => { setClassificationFilter(event.target.value as ComparisonClassification | "all"); setResultsPage(1); }} className="min-h-10 rounded-lg border border-border bg-surface px-3">
+              {classifications.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label htmlFor="comparison-search" className="grid gap-1 text-sm font-medium text-primary">Search name, email, or phone
+            <input id="comparison-search" type="search" value={search} onChange={(event) => { setSearch(event.target.value); setResultsPage(1); }} placeholder="Search results" className="min-h-10 rounded-lg border border-border bg-surface px-3 text-primary placeholder:text-secondary" />
+          </label>
+        </div>
+        <p className="text-sm text-secondary" aria-live="polite">Showing {filteredResults.length ? (safeResultsPage - 1) * PAGE_SIZE + 1 : 0}–{Math.min(safeResultsPage * PAGE_SIZE, filteredResults.length)} of {filteredResults.length.toLocaleString()} results</p>
+        {currentComparison.length === 0 ? <Alert variant="info">There are no incoming contacts to compare.</Alert> : filteredResults.length === 0 ? <Alert variant="info">No results match these filters. Try another classification or search.</Alert> :
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+              <caption className="sr-only">Contact comparison results</caption>
+              <thead className="bg-background text-primary"><tr>
+                <th scope="col" className="p-3 font-semibold">Incoming contact</th><th scope="col" className="p-3 font-semibold">Emails</th><th scope="col" className="p-3 font-semibold">Phones</th><th scope="col" className="p-3 font-semibold">Classification</th><th scope="col" className="p-3 font-semibold">Match reasons and contacts</th>
+              </tr></thead>
+              <tbody>{visibleResults.map((result) => {
+                const contact = incomingById.get(result.incomingContactId);
+                if (!contact) return null;
+                const expanded = expandedResults.has(contact.id);
+                const matchedContacts = result.matchedContactIds.map((id) => ({ contact: existingById.get(id) ?? incomingById.get(id), id })).filter((item): item is { contact: Contact; id: string } => Boolean(item.contact));
+                const ambiguous = result.classification === "possible-match" || result.classification === "conflict" || matchedContacts.length > 1;
+                return <tr key={`${contact.id}-${result.classification}`} className="border-t border-border align-top">
+                  <th scope="row" className="p-3 font-medium text-primary"><div>{getDisplayName(contact)}</div><div className="mt-1 break-all text-xs font-normal text-secondary">ID: {contact.id}</div>
+                    {duplicateIncomingIds.has(contact.id) && <span className="mt-2 inline-flex rounded-full border border-border bg-alert-warning px-2 py-1 text-xs font-medium text-primary">Incoming duplicate</span>}
+                  </th>
+                  <td className="max-w-56 break-words p-3 text-secondary">{values(contact, "emails")}</td>
+                  <td className="max-w-56 break-words p-3 text-secondary">{values(contact, "phones")}</td>
+                  <td className="p-3"><span className={`inline-flex rounded-full border border-border px-2 py-1 text-xs font-semibold ${result.classification === "conflict" || result.classification === "invalid" ? "bg-alert-error" : result.classification === "possible-match" ? "bg-alert-warning" : result.classification === "existing" ? "bg-alert-success" : "bg-alert-info"}`}>{classificationLabel(result.classification)}</span>
+                    {ambiguous && <span className="mt-2 block text-xs font-medium text-secondary">Review required</span>}
+                  </td>
+                  <td className="min-w-64 p-3">
+                    <ul className="grid gap-1 text-secondary">{result.reasons.map((reason, index) => <li key={`${index}-${reason}`}>{reason}</li>)}</ul>
+                    {matchedContacts.length > 0 && <div className="mt-2">
+                      <button type="button" aria-expanded={expanded} aria-controls={`matched-${contact.id}`} onClick={() => setExpandedResults((current) => { const next = new Set(current); if (next.has(contact.id)) next.delete(contact.id); else next.add(contact.id); return next; })} className="min-h-9 rounded-md px-2 text-left font-medium text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                        {expanded ? "Hide matched contacts" : `Inspect ${matchedContacts.length} matched ${matchedContacts.length === 1 ? "contact" : "contacts"}`}
+                      </button>
+                      {expanded && <div id={`matched-${contact.id}`} className="mt-2 grid gap-2">{matchedContacts.map(({ contact: matched, id }) => <ResultContactDetails key={id} contact={matched} title={incomingById.has(id) ? "Incoming duplicate" : "Existing contact"} />)}</div>}
+                    </div>}
+                  </td>
+                </tr>;
+              })}</tbody>
+            </table>
+          </div>}
+        {filteredResults.length > PAGE_SIZE && <nav aria-label="Comparison result pages" className="flex flex-wrap items-center justify-between gap-3">
+          <Button type="button" variant="outline" disabled={safeResultsPage <= 1} onClick={() => setResultsPage(safeResultsPage - 1)}>Previous results</Button>
+          <span className="text-sm text-secondary">Page {safeResultsPage} of {resultsPageCount}</span>
+          <Button type="button" variant="outline" disabled={safeResultsPage >= resultsPageCount} onClick={() => setResultsPage(safeResultsPage + 1)}>Next results</Button>
+        </nav>}
+      </>}
+    </Card>
   </Container>;
 }
