@@ -1,5 +1,5 @@
 import type { Contact } from "../../types/contact";
-import { isEmptyContact, validateContact } from "./contact";
+import { validateCard } from "./cardGenerator";
 import { normalizeEmail, normalizePhone } from "./normalize";
 
 export type ComparisonClassification = "existing" | "new" | "possible-match" | "conflict" | "invalid";
@@ -65,9 +65,9 @@ export function compareContacts(existingContacts: readonly Contact[], incomingCo
   const results: ContactComparison[] = [];
 
   incomingContacts.forEach((contact) => {
-    const validation = validateContact(contact);
-    if (isEmptyContact(contact) || validation.errors.length) {
-      results.push({ incomingContactId: contact.id, classification: "invalid", matchedContactIds: [], reasons: [isEmptyContact(contact) ? "Contact has no populated information." : validation.errors.map((error) => error.message).join(" ")] });
+    const validation = validateCard(contact);
+    if (!validation.valid) {
+      results.push({ incomingContactId: contact.id, classification: "invalid", matchedContactIds: [], reasons: validation.errors });
       return;
     }
 

@@ -77,6 +77,12 @@ describe("compareContacts", () => {
     expect(out[0].reasons[0]).toContain("@");
   });
 
+  it("classifies spreadsheet error-cell values as invalid", () => {
+    const out = result([], [contact("sheet-error", { emails: [v("#REF!")] })]);
+    expect(out[0].classification).toBe("invalid");
+    expect(out[0].reasons.join(" ")).toContain("spreadsheet error cell");
+  });
+
   it("does not mutate source contacts or nested values", () => {
     const existing = [contact("old", { firstName: v("Kai"), emails: [v("kai@example.test")] })];
     const incoming = [contact("new", { firstName: v("Kai"), emails: [v("kai@example.test")] })];

@@ -4,6 +4,7 @@ import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { Container } from "../components/ui/Container";
+import { FileUpload } from "../components/ui/FileUpload";
 import { EmailImportPanel } from "../components/formatter/EmailImportPanel";
 import { EmailResultsTable } from "../components/formatter/EmailResultsTable";
 import { EmailStats } from "../components/formatter/EmailStats";
@@ -135,6 +136,8 @@ export function EmailFormatterPage() {
     setSeparator("\n");
   }
 
+  function clearFile() { setImported(null); setSelectedFile(null); setMapping({}); setSourceMode("paste"); setError(""); setNotice(""); }
+
   function getExportRows(): { headers: string[]; rows: string[][] } {
     if (sourceMode === "file" && imported) {
       const rows = processed.outputEntries.map((entry) => {
@@ -200,11 +203,7 @@ export function EmailFormatterPage() {
             <span id="email-list-hint" className="font-normal text-secondary">Separate addresses with commas, semicolons, tabs, or new lines.</span>
           </label>
           <div className="grid content-start gap-3">
-            <label className="grid gap-1.5 text-sm font-medium text-primary" htmlFor="email-list-file">
-              Or import a contact file
-              <input id="email-list-file" type="file" accept=".csv,.xlsx" onChange={handleFileChange} disabled={loading} aria-describedby="file-limit-hint" className="min-h-10 w-full rounded-lg border border-border bg-surface p-2 text-sm text-primary file:mr-3 file:rounded-md file:border-0 file:bg-background file:px-3 file:py-1.5 file:font-medium file:text-primary" />
-              <span id="file-limit-hint" className="font-normal text-secondary">CSV or XLSX, up to 10 MiB, 50,000 rows, and 100 columns.</span>
-            </label>
+            <FileUpload id="email-list-file" label="Or import a contact file" accept=".csv,.xlsx" formats="CSV or XLSX" limit="10 MiB, 50,000 rows, and 100 columns" loading={loading} fileName={imported?.fileName} status={`${imported?.rows.length.toLocaleString()} records imported successfully`} onFile={handleFileChange} onClear={clearFile} />
             {loading && <Alert variant="info" aria-live="polite">Loading and checking your file…</Alert>}
             {error && <Alert variant="error">{error}</Alert>}
             {notice && !error && <Alert variant="success">{notice}</Alert>}

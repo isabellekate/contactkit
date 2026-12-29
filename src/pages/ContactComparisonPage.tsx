@@ -1,8 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { Fragment } from "react";
 import type { ChangeEvent } from "react";
 import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { FileUpload } from "../components/ui/FileUpload";
+import { ContactEditor } from "../components/contact/ContactEditor";
 import { Container } from "../components/ui/Container";
 import type { Contact } from "../types/contact";
 import { getDisplayName, validateContact } from "../utils/contact/contact";
@@ -12,11 +15,15 @@ import {
   contactFromMappedColumns,
   guessCardMapping,
   paginateContacts,
+  generateVCardZip,
   validateCard,
   type CardMapping,
 } from "../utils/contact/cardGenerator";
 import { importVCardFile, type ImportedVCard, type VCardImportIssue } from "../utils/contact/vcardImport";
 import { importCsvFile, importXlsxFile, type TabularImport } from "../utils/formatter/tableFiles";
+import { canSelectComparison, getEligibleSelectedContacts, keepUnchangedSelections, selectAllNewContacts } from "../utils/contact/selection";
+import { downloadCombinedVCard } from "../utils/contact/vcard";
+import { buildComparisonCsvReport } from "../utils/contact/comparisonReport";
 
 type ExistingData = { fileName: string; contacts: ImportedVCard[]; issues: VCardImportIssue[] };
 type IncomingData =
@@ -35,6 +42,13 @@ const classifications: { value: ComparisonClassification | "all"; label: string 
 
 function values(contact: Contact, field: "emails" | "phones"): string {
   return contact[field].map((value) => value.original).filter(Boolean).join(", ") || "—";
+}
+
+function downloadBlob(filename: string, bytes: BlobPart, mime: string): void {
+  const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  const anchor = document.createElement("a");
+  anchor.href = url; anchor.download = filename; anchor.hidden = true;
+  document.body.append(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
 }
 
 function classificationLabel(classification: ComparisonClassification): string {
@@ -109,12 +123,19 @@ export function ContactComparisonPage() {
   const [search, setSearch] = useState("");
   const [resultsPage, setResultsPage] = useState(1);
   const [expandedResults, setExpandedResults] = useState<Set<string>>(new Set());
+  const [incomingEdits, setIncomingEdits] = useState<Record<string, Contact>>({});
+  const [editingIncoming, setEditingIncoming] = useState<Contact | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [reviewedIds, setReviewedIds] = useState<Set<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
-  const incomingContacts = useMemo(() => {
+  const sourceIncomingContacts = useMemo(() => {
     if (!incoming) return [];
     if (incoming.kind === "vcard") return incoming.contacts.map((entry) => entry.contact);
     return incoming.data.rows.map((row, index) => contactFromMappedColumns(row, incoming.data.headers, incoming.mapping, `incoming-${index}`));
   }, [incoming]);
+  const incomingContacts = useMemo(() => sourceIncomingContacts.map((contact) => incomingEdits[contact.id] ?? contact), [sourceIncomingContacts, incomingEdits]);
 
   const existingValidation = useMemo(() => existing?.contacts.map(({ contact }) => validateCard(contact)) ?? [], [existing]);
   const incomingValidation = useMemo(() => incomingContacts.map(validateCard), [incomingContacts]);
@@ -125,6 +146,7 @@ export function ContactComparisonPage() {
       const result = await importVCardFile(file);
       setExisting({ fileName: file.name, contacts: result.contacts, issues: result.issues });
       setExistingPage(1);
+      setSelectedIds(new Set()); setReviewedIds(new Set());
     } catch (error) { setExistingError(error instanceof Error ? error.message : "Could not read this VCF file."); }
     finally { setExistingLoading(false); }
   }
@@ -139,6 +161,7 @@ export function ContactComparisonPage() {
         const data = file.name.toLowerCase().endsWith(".xlsx") ? await importXlsxFile(file, worksheet) : await importCsvFile(file);
         setIncoming({ kind: "table", file, data, mapping: { ...guessCardMapping(data.headers), email: undefined, phone: undefined, emails: data.headers.flatMap((header, index) => /e.?mail/i.test(header) ? [index] : []), phones: data.headers.flatMap((header, index) => /phone|mobile|telephone/i.test(header) ? [index] : []) } });
       }
+      setIncomingEdits({}); setEditingIncoming(null); setSelectedIds(new Set()); setReviewedIds(new Set());
       setIncomingPage(1);
     } catch (error) { setIncomingError(error instanceof Error ? error.message : "Could not read this incoming file."); }
     finally { setIncomingLoading(false); }
@@ -154,11 +177,13 @@ export function ContactComparisonPage() {
     if (file) void loadIncoming(file);
     event.target.value = "";
   }
-  function clearExisting() { setExisting(null); setExistingError(""); setExistingPage(1); }
-  function clearIncoming() { setIncoming(null); setIncomingError(""); setIncomingPage(1); }
+  function clearExisting() { setExisting(null); setExistingError(""); setExistingPage(1); setSelectedIds(new Set()); setReviewedIds(new Set()); }
+  function clearIncoming() { setIncoming(null); setIncomingError(""); setIncomingPage(1); setIncomingEdits({}); setEditingIncoming(null); setSelectedIds(new Set()); setReviewedIds(new Set()); }
 
   const existingContacts = useMemo(() => existing?.contacts.map(({ contact }) => contact) ?? [], [existing]);
-  const currentComparison = comparisonSnapshot?.existingSource === existing && comparisonSnapshot?.incomingSource === incoming ? comparisonSnapshot.results : null;
+  const currentComparison = useMemo(() => comparisonSnapshot?.existingSource === existing && comparisonSnapshot?.incomingSource === incoming
+    ? compareContacts(existing?.contacts.map(({ contact }) => contact) ?? [], incomingContacts)
+    : null, [comparisonSnapshot, existing, incoming, incomingContacts]);
   const incomingById = useMemo(() => new Map(incomingContacts.map((contact) => [contact.id, contact])), [incomingContacts]);
   const existingById = useMemo(() => new Map(existingContacts.map((contact) => [contact.id, contact])), [existingContacts]);
   const comparisonCounts = useMemo(() => {
@@ -176,6 +201,13 @@ export function ContactComparisonPage() {
     });
     return ids;
   }, [currentComparison, incomingById]);
+  const eligibleSelectedContacts = useMemo(() => getEligibleSelectedContacts(currentComparison ?? [], incomingById, selectedIds, reviewedIds, duplicateIncomingIds), [currentComparison, incomingById, selectedIds, reviewedIds, duplicateIncomingIds]);
+  const exportStateRef = useRef({ contacts: eligibleSelectedContacts, results: currentComparison, incomingById, existingById, duplicateIds: duplicateIncomingIds, selectedIds, reviewedIds });
+  exportStateRef.current = { contacts: eligibleSelectedContacts, results: currentComparison, incomingById, existingById, duplicateIds: duplicateIncomingIds, selectedIds, reviewedIds };
+  function recheckSelectedContacts(): Contact[] {
+    const state = exportStateRef.current;
+    return getEligibleSelectedContacts(state.results ?? [], state.incomingById, state.selectedIds, state.reviewedIds, state.duplicateIds);
+  }
   const filteredResults = useMemo(() => {
     const needle = search.trim().toLocaleLowerCase();
     return (currentComparison ?? []).filter((result) => {
@@ -190,6 +222,47 @@ export function ContactComparisonPage() {
   const resultsPageCount = Math.max(1, Math.ceil(filteredResults.length / PAGE_SIZE));
   const safeResultsPage = Math.min(resultsPage, resultsPageCount);
   const visibleResults = filteredResults.slice((safeResultsPage - 1) * PAGE_SIZE, safeResultsPage * PAGE_SIZE);
+
+  function downloadSelectedVcf() {
+    const contacts = recheckSelectedContacts();
+    if (!contacts.length) { setExportError("Select at least one eligible contact before downloading contact cards."); return; }
+    setExportError("");
+    try { downloadCombinedVCard(contacts, "selected-contacts.vcf"); }
+    catch (error) { setExportError(error instanceof Error ? error.message : "Could not create the selected VCF."); }
+  }
+
+  async function downloadSelectedZip() {
+    const initial = recheckSelectedContacts();
+    if (!initial.length) { setExportError("Select at least one eligible contact before downloading contact cards."); return; }
+    const initialIds = initial.map(({ id }) => id).join("\n");
+    const initialContacts = JSON.stringify(initial);
+    setExporting(true); setExportError("");
+    try {
+      const bytes = await generateVCardZip(initial);
+      const latest = recheckSelectedContacts();
+      if (!latest.length || latest.map(({ id }) => id).join("\n") !== initialIds || JSON.stringify(latest) !== initialContacts) throw new Error("Selection, contact data, or eligibility changed during ZIP creation. Please review the selected contacts and try again.");
+      downloadBlob("selected-contacts.zip", new Uint8Array(bytes).buffer, "application/zip");
+    } catch (error) { setExportError(error instanceof Error ? error.message : "Could not create the selected contact ZIP."); }
+    finally { setExporting(false); }
+  }
+
+  function downloadFullReport() {
+    const { results, incomingById: latestIncoming, existingById: latestExisting, duplicateIds, selectedIds: latestSelected } = exportStateRef.current;
+    if (!results) return;
+    const eligibleIds = new Set(recheckSelectedContacts().map(({ id }) => id));
+    const csv = buildComparisonCsvReport(results, latestIncoming, latestExisting, duplicateIds, latestSelected, eligibleIds);
+    downloadBlob("comparison-report.csv", csv, "text/csv;charset=utf-8");
+  }
+
+  function saveIncomingEdit(contact: Contact) {
+    const before = currentComparison ?? [];
+    const nextContacts = incomingContacts.map((item) => item.id === contact.id ? contact : item);
+    const after = existing ? compareContacts(existing.contacts.map(({ contact: item }) => item), nextContacts) : [];
+    setIncomingEdits((current) => ({ ...current, [contact.id]: contact }));
+    setSelectedIds((current) => { const next = keepUnchangedSelections(before, after, current); next.delete(contact.id); return next; });
+    setReviewedIds((current) => { const next = keepUnchangedSelections(before, after, current); next.delete(contact.id); return next; });
+    setEditingIncoming(null);
+  }
 
   async function runComparison() {
     if (!existing || !incoming) return;
@@ -211,7 +284,7 @@ export function ContactComparisonPage() {
   const tableData = incoming?.kind === "table" ? incoming.data : null;
   const tableMapping = incoming?.kind === "table" ? incoming.mapping : null;
   const updateMapping = (update: (mapping: CardMapping) => CardMapping) => {
-    if (incoming?.kind === "table") setIncoming({ ...incoming, mapping: update(incoming.mapping) });
+    if (incoming?.kind === "table") { setIncoming({ ...incoming, mapping: update(incoming.mapping) }); setIncomingEdits({}); setSelectedIds(new Set()); setReviewedIds(new Set()); }
   };
   const incomingLabel = incoming?.kind === "vcard" ? incoming.fileName : incoming?.data.fileName;
 
@@ -226,13 +299,10 @@ export function ContactComparisonPage() {
       <Card className="grid min-w-0 content-start gap-5">
         <div><h2 className="text-xl font-semibold text-primary">Existing contacts</h2><p className="mt-1 text-sm text-secondary">Upload a VCF contact book to use as the existing collection.</p></div>
         {existingError && <Alert variant="error">{existingError}</Alert>}
-        <label htmlFor="existing-vcf" className="grid max-w-xl gap-1.5 text-sm font-medium text-primary">Choose VCF contact book
-          <input id="existing-vcf" type="file" accept=".vcf,text/vcard" disabled={existingLoading} onChange={existingFileChange} className="min-h-10 rounded-lg border border-border bg-surface p-2 text-primary" />
-          <span className="font-normal text-secondary">VCF, up to 10 MiB and 50,000 contacts. Processing stays in this browser.</span>
-        </label>
+        <FileUpload id="existing-vcf" label="Existing VCF contact book" accept=".vcf,text/vcard" formats="VCF" limit="10 MiB and 50,000 contacts" loading={existingLoading} fileName={existing?.fileName} status={`${existing?.contacts.length.toLocaleString()} contacts imported successfully`} onFile={existingFileChange} onClear={clearExisting} />
         {existingLoading && <Alert variant="info" aria-live="polite">Reading existing contacts locally…</Alert>}
         {existing && <div className="grid gap-4 border-t border-border pt-4">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-primary">{existing.fileName}</h3><p className="text-sm text-secondary">{existing.contacts.length.toLocaleString()} contacts · {existingValidation.filter((result) => result.valid).length.toLocaleString()} valid · {existingValidation.filter((result) => !result.valid).length.toLocaleString()} with validation errors</p></div><Button type="button" variant="outline" onClick={clearExisting}>Clear existing contacts</Button></div>
+          <div><h3 className="font-semibold text-primary">{existing.fileName}</h3><p className="text-sm text-secondary">{existing.contacts.length.toLocaleString()} contacts · {existingValidation.filter((result) => result.valid).length.toLocaleString()} valid · {existingValidation.filter((result) => !result.valid).length.toLocaleString()} with validation errors</p></div>
           <IssueList issues={existing.issues} />
           {existingValidation.some((result) => !result.valid) && <Alert variant="warning"><p className="font-semibold">Contact validation errors</p><p>{existingValidation.filter((result) => !result.valid).length.toLocaleString()} contacts contain invalid email or phone values. Details appear in each preview.</p></Alert>}
           <ContactList contacts={existingContacts} page={existingPage} onPageChange={setExistingPage} label="Existing contacts" />
@@ -242,13 +312,10 @@ export function ContactComparisonPage() {
       <Card className="grid min-w-0 content-start gap-5">
         <div><h2 className="text-xl font-semibold text-primary">Incoming contacts</h2><p className="mt-1 text-sm text-secondary">Upload a separate CSV, XLSX, or VCF file of contacts to review.</p></div>
         {incomingError && <Alert variant="error">{incomingError}</Alert>}
-        <label htmlFor="incoming-file" className="grid max-w-xl gap-1.5 text-sm font-medium text-primary">Choose incoming file
-          <input id="incoming-file" type="file" accept=".csv,.xlsx,.vcf,text/vcard" disabled={incomingLoading} onChange={incomingFileChange} className="min-h-10 rounded-lg border border-border bg-surface p-2 text-primary" />
-          <span className="font-normal text-secondary">CSV, XLSX, or VCF. Up to 10 MiB and 50,000 rows or contacts; spreadsheets also allow up to 100 columns.</span>
-        </label>
+        <FileUpload id="incoming-file" label="Incoming contact file" accept=".csv,.xlsx,.vcf,text/vcard" formats="CSV, XLSX, or VCF" limit="10 MiB and 50,000 rows or contacts, with up to 100 spreadsheet columns" loading={incomingLoading} fileName={incomingLabel} status={`${incomingContacts.length.toLocaleString()} contacts imported successfully`} onFile={incomingFileChange} onClear={clearIncoming} />
         {incomingLoading && <Alert variant="info" aria-live="polite">Reading incoming contacts locally…</Alert>}
         {incoming && <div className="grid min-w-0 gap-4 border-t border-border pt-4">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="break-all font-semibold text-primary">{incomingLabel}</h3><p className="text-sm text-secondary">{incomingContacts.length.toLocaleString()} contacts · {incomingValidation.filter((result) => result.valid).length.toLocaleString()} valid · {incomingValidation.filter((result) => !result.valid).length.toLocaleString()} with validation errors</p></div><Button type="button" variant="outline" onClick={clearIncoming}>Clear incoming contacts</Button></div>
+          <div><h3 className="break-all font-semibold text-primary">{incomingLabel}</h3><p className="text-sm text-secondary">{incomingContacts.length.toLocaleString()} contacts · {incomingValidation.filter((result) => result.valid).length.toLocaleString()} valid · {incomingValidation.filter((result) => !result.valid).length.toLocaleString()} with validation errors</p></div>
           {incoming.kind === "vcard" && <IssueList issues={incoming.issues} />}
           {incomingValidation.some((result) => !result.valid) && <Alert variant="warning"><p className="font-semibold">Contact validation errors</p><p>{incomingValidation.filter((result) => !result.valid).length.toLocaleString()} contacts contain invalid email or phone values. Details appear in each preview.</p></Alert>}
 
@@ -277,6 +344,16 @@ export function ContactComparisonPage() {
       {comparing && <Alert variant="info" aria-live="polite" aria-busy="true">Comparing contacts locally…</Alert>}
       {comparisonError && <Alert variant="error">{comparisonError} You can try comparing again.</Alert>}
       {currentComparison && <>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-background p-3"><p className="text-sm font-medium text-primary" aria-live="polite">{selectedIds.size.toLocaleString()} contacts selected · {eligibleSelectedContacts.length.toLocaleString()} eligible for contact download</p><div className="flex flex-wrap gap-2"><Button type="button" variant="secondary" disabled={exporting} onClick={() => setSelectedIds(selectAllNewContacts(currentComparison, duplicateIncomingIds))}>Select All New Contacts</Button><Button type="button" variant="outline" disabled={exporting} onClick={() => setSelectedIds(new Set())}>Deselect All</Button></div></div>
+        <p className="text-sm text-secondary">Each incoming contact has one classification. Invalid contacts cannot be selected. Possible matches, conflicts, and incoming duplicates need explicit review before selection.</p>
+        {exportError && <Alert variant="error" role="alert">{exportError}</Alert>}
+        <section aria-labelledby="comparison-exports-heading" className="grid gap-4 rounded-lg border border-border p-4">
+          <div><h3 id="comparison-exports-heading" className="font-semibold text-primary">Downloads</h3><p className="text-sm text-secondary">Contact downloads contain selected eligible contacts. The comparison report contains every incoming contact.</p></div>
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid content-start gap-2 rounded-lg bg-background p-3"><h4 className="font-semibold text-primary">Selected contact cards ({eligibleSelectedContacts.length})</h4><p className="text-sm text-secondary">Download the selected eligible contacts as one combined VCF or as individual VCF files in a ZIP.</p><div className="flex flex-wrap gap-2"><Button type="button" disabled={!eligibleSelectedContacts.length || exporting} onClick={downloadSelectedVcf}>Download selected contacts as VCF</Button><Button type="button" variant="secondary" disabled={!eligibleSelectedContacts.length || exporting} onClick={() => void downloadSelectedZip()}>{exporting ? "Creating ZIP…" : "Download selected contacts as ZIP"}</Button></div></div>
+            <div className="grid content-start gap-2 rounded-lg bg-background p-3"><h4 className="font-semibold text-primary">Full comparison report</h4><p className="text-sm text-secondary">CSV includes all incoming contacts, classifications, match reasons and details, duplicate flags, and selection status.</p><Button type="button" variant="outline" disabled={exporting} onClick={downloadFullReport}>Download full comparison report as CSV</Button></div>
+          </div>
+        </section>
         <dl aria-label="Comparison summary" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {classifications.filter((item): item is { value: ComparisonClassification; label: string } => item.value !== "all").map(({ value, label }) => <div key={value} className="rounded-lg border border-border bg-background p-3">
             <dt className="text-sm text-secondary">{label}</dt><dd className="mt-1 text-2xl font-semibold text-primary">{comparisonCounts[value]}</dd>
@@ -295,28 +372,32 @@ export function ContactComparisonPage() {
         <p className="text-sm text-secondary" aria-live="polite">Showing {filteredResults.length ? (safeResultsPage - 1) * PAGE_SIZE + 1 : 0}–{Math.min(safeResultsPage * PAGE_SIZE, filteredResults.length)} of {filteredResults.length.toLocaleString()} results</p>
         {currentComparison.length === 0 ? <Alert variant="info">There are no incoming contacts to compare.</Alert> : filteredResults.length === 0 ? <Alert variant="info">No results match these filters. Try another classification or search.</Alert> :
           <div className="overflow-x-auto rounded-lg border border-border">
-            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[900px] border-collapse text-left text-sm">
               <caption className="sr-only">Contact comparison results</caption>
               <thead className="bg-background text-primary"><tr>
-                <th scope="col" className="p-3 font-semibold">Incoming contact</th><th scope="col" className="p-3 font-semibold">Emails</th><th scope="col" className="p-3 font-semibold">Phones</th><th scope="col" className="p-3 font-semibold">Classification</th><th scope="col" className="p-3 font-semibold">Match reasons and contacts</th>
+                <th scope="col" className="p-3 font-semibold">Select</th><th scope="col" className="p-3 font-semibold">Incoming contact</th><th scope="col" className="p-3 font-semibold">Emails</th><th scope="col" className="p-3 font-semibold">Phones</th><th scope="col" className="p-3 font-semibold">Classification</th><th scope="col" className="p-3 font-semibold">Match reasons and contacts</th>
               </tr></thead>
               <tbody>{visibleResults.map((result) => {
                 const contact = incomingById.get(result.incomingContactId);
                 if (!contact) return null;
                 const expanded = expandedResults.has(contact.id);
                 const matchedContacts = result.matchedContactIds.map((id) => ({ contact: existingById.get(id) ?? incomingById.get(id), id })).filter((item): item is { contact: Contact; id: string } => Boolean(item.contact));
-                const ambiguous = result.classification === "possible-match" || result.classification === "conflict" || matchedContacts.length > 1;
-                return <tr key={`${contact.id}-${result.classification}`} className="border-t border-border align-top">
+                const ambiguous = result.classification !== "existing" && result.classification !== "invalid" && (result.classification === "possible-match" || result.classification === "conflict" || matchedContacts.length > 1 || duplicateIncomingIds.has(contact.id));
+                const eligible = canSelectComparison(result, reviewedIds, duplicateIncomingIds) && validateCard(contact).valid;
+                return <Fragment key={`${contact.id}-${result.classification}`}><tr className="border-t border-border align-top">
+                  <td className="p-3"><input type="checkbox" aria-label={`Select ${getDisplayName(contact)}`} checked={selectedIds.has(contact.id)} disabled={!eligible || exporting} onChange={(event) => setSelectedIds((current) => { const next = new Set(current); if (event.target.checked) next.add(contact.id); else next.delete(contact.id); return next; })} className="size-5 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" /></td>
                   <th scope="row" className="p-3 font-medium text-primary"><div>{getDisplayName(contact)}</div><div className="mt-1 break-all text-xs font-normal text-secondary">ID: {contact.id}</div>
                     {duplicateIncomingIds.has(contact.id) && <span className="mt-2 inline-flex rounded-full border border-border bg-alert-warning px-2 py-1 text-xs font-medium text-primary">Incoming duplicate</span>}
+                    <div className="mt-2 flex flex-wrap gap-2"><Button type="button" variant="outline" disabled={exporting} onClick={() => setEditingIncoming({ ...contact, emails: contact.emails.map((value) => ({ ...value })), phones: contact.phones.map((value) => ({ ...value })) })}>Edit</Button>{incomingEdits[contact.id] && <Button type="button" variant="outline" disabled={exporting} onClick={() => { const restored = sourceIncomingContacts.find((item) => item.id === contact.id); if (!restored) return; const before = currentComparison ?? []; const after = compareContacts(existingContacts, incomingContacts.map((item) => item.id === contact.id ? restored : item)); setIncomingEdits((current) => { const next = { ...current }; delete next[contact.id]; return next; }); setSelectedIds((current) => { const next = keepUnchangedSelections(before, after, current); next.delete(contact.id); return next; }); setReviewedIds((current) => { const next = keepUnchangedSelections(before, after, current); next.delete(contact.id); return next; }); setEditingIncoming(null); }}>Restore original</Button>}</div>
                   </th>
                   <td className="max-w-56 break-words p-3 text-secondary">{values(contact, "emails")}</td>
                   <td className="max-w-56 break-words p-3 text-secondary">{values(contact, "phones")}</td>
                   <td className="p-3"><span className={`inline-flex rounded-full border border-border px-2 py-1 text-xs font-semibold ${result.classification === "conflict" || result.classification === "invalid" ? "bg-alert-error" : result.classification === "possible-match" ? "bg-alert-warning" : result.classification === "existing" ? "bg-alert-success" : "bg-alert-info"}`}>{classificationLabel(result.classification)}</span>
-                    {ambiguous && <span className="mt-2 block text-xs font-medium text-secondary">Review required</span>}
+                    {ambiguous && <span className="mt-2 block text-xs font-medium text-secondary">{reviewedIds.has(contact.id) ? "Reviewed" : "Review required"}</span>}
                   </td>
                   <td className="min-w-64 p-3">
                     <ul className="grid gap-1 text-secondary">{result.reasons.map((reason, index) => <li key={`${index}-${reason}`}>{reason}</li>)}</ul>
+                    {ambiguous && <Button type="button" variant="secondary" className="mt-2" disabled={exporting} onClick={() => { const wasReviewed = reviewedIds.has(contact.id); setReviewedIds((current) => { const next = new Set(current); if (wasReviewed) next.delete(contact.id); else next.add(contact.id); return next; }); if (wasReviewed) setSelectedIds((current) => { const next = new Set(current); next.delete(contact.id); return next; }); }}>{reviewedIds.has(contact.id) ? "Undo review acknowledgement" : "Mark reviewed to allow selection"}</Button>}
                     {matchedContacts.length > 0 && <div className="mt-2">
                       <button type="button" aria-expanded={expanded} aria-controls={`matched-${contact.id}`} onClick={() => setExpandedResults((current) => { const next = new Set(current); if (next.has(contact.id)) next.delete(contact.id); else next.add(contact.id); return next; })} className="min-h-9 rounded-md px-2 text-left font-medium text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                         {expanded ? "Hide matched contacts" : `Inspect ${matchedContacts.length} matched ${matchedContacts.length === 1 ? "contact" : "contacts"}`}
@@ -324,7 +405,7 @@ export function ContactComparisonPage() {
                       {expanded && <div id={`matched-${contact.id}`} className="mt-2 grid gap-2">{matchedContacts.map(({ contact: matched, id }) => <ResultContactDetails key={id} contact={matched} title={incomingById.has(id) ? "Incoming duplicate" : "Existing contact"} />)}</div>}
                     </div>}
                   </td>
-                </tr>;
+                </tr>{editingIncoming?.id === contact.id && <tr><td colSpan={6} className="border-t border-border bg-background p-4"><div className="grid gap-4"><div><h3 className="text-lg font-semibold text-primary">Edit incoming contact</h3><p className="text-sm text-secondary">The imported source stays unchanged. Saving updates a browser-local working copy, validation, and comparison results.</p></div><ContactEditor contact={editingIncoming} onChange={setEditingIncoming} prefix={`comparison-edit-${editingIncoming.id}`} /><div className="flex flex-wrap gap-2"><Button type="button" onClick={() => saveIncomingEdit(editingIncoming)}>Save edits</Button><Button type="button" variant="outline" onClick={() => setEditingIncoming(null)}>Cancel</Button></div></div></td></tr>}</Fragment>;
               })}</tbody>
             </table>
           </div>}

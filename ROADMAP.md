@@ -1,6 +1,6 @@
 # ContactKit — Development Roadmap
 
-**Current milestone — v0.8 · Next**
+**Current milestone — v0.9 · Next**
 
 [AGENTS.md](AGENTS.md) defines how we work. [REQUIREMENTS.md](REQUIREMENTS.md) defines what the product must do and how to verify it. This roadmap sequences the work. A checked box records a completed task. A requirement ID indicates relevant scope, which may span several milestones.
 
@@ -149,7 +149,7 @@ No requested milestone requires dropping a product requirement. The following ti
 - [x] Test formatting, Unicode, special characters, multiline notes, repeated names, validation, mapping, pagination, and ZIP generation.
 - [ ] Manually verify compatibility in agreed contact applications, privacy behavior, accessibility, and responsive behavior across themes.
 
-**Definition of done** — Core v0.5 functionality is implemented. The full automated suite passes 48 tests and the production build succeeds. Manual contact-application compatibility, privacy, responsive, and accessibility checks remain pending. Imported-contact editing is deferred to v0.8; source rows remain unchanged. These automated results do not claim the pending manual checks passed.
+**Definition of done** — Core v0.5 functionality is implemented. The full automated suite passes 48 tests and the production build succeeds. Manual contact-application compatibility, privacy, responsive, and accessibility checks remain pending. Imported-contact editing was deferred to and completed in v0.8; source rows remain unchanged. These automated results do not claim the pending manual checks passed.
 
 **Key concepts to learn** — Serialization (turning records into file text), escaping special characters, browser downloads, and archive filenames.
 
@@ -196,13 +196,13 @@ No requested milestone requires dropping a product requirement. The following ti
 - [x] Test classifications, ambiguous matches, duplicate identifiers, empty datasets, multiple values, and immutability with fictional fixtures.
 - [x] Run the full Vitest suite (64 tests) and production build successfully.
 
-**Definition of done** — The engine and comparison results interface are implemented. All 64 automated tests pass and the production build succeeds. Processing remains local and source contacts are unchanged. Manual browser, privacy, accessibility, responsive, and target-application checks remain pending. Contact editing, merging, selection, and selective VCF/CSV exports remain deferred to v0.8; no export behavior is claimed here.
+**Definition of done** — The engine and comparison results interface are implemented. All 64 automated tests passed at v0.7. Processing remains local and source contacts are unchanged. Contact editing, selection, and selective VCF/CSV exports were deferred to and completed in v0.8. Manual browser, privacy, accessibility, responsive, and target-application checks remain pending.
 
 **Key concepts to learn** — Matching rules, lookup tables, ambiguous identifiers, and testing business logic separately from React.
 
 ## v0.8 — Comparison Interface and Export
 
-**Status** — Next
+**Status** — Complete (implementation, 76 automated tests, production build, and nine manual functional tests; browser acceptance remains pending)
 
 **Objective** — Let users review matches and conflicts before choosing what to export.
 
@@ -212,14 +212,18 @@ No requested milestone requires dropping a product requirement. The following ti
 
 ### Task checklist
 
-- [ ] Complete comparison workflow polish and confirm source clearing behavior.
-- [ ] Explain that result categories are mutually exclusive and reconcile summary counts.
-- [ ] Support review, selection, and deselection of individual contacts.
-- [ ] Show conflicting values side by side and clearly distinguish uncertain matches.
-- [ ] Export only selected new contacts as VCF.
-- [ ] Export a formula-protected CSV report with the agreed scope and columns.
+- [x] Complete comparison workflow polish and confirm source clearing behavior.
+- [x] Explain that result categories are mutually exclusive and reconcile summary counts.
+- [x] Support review, selection, and deselection of individual contacts. Require review for possible matches, conflicts, and flagged duplicates, including New-classified duplicates. Existing and Invalid results have no review-to-select control.
+- [x] Edit incoming comparison results inline and revalidate/recalculate from working copies. Restore original source values.
+- [x] Complete deferred v0.5 imported-contact editing inline in the Contact Card Generator, with working copies and restoration.
+- [x] Show conflicting values side by side and clearly distinguish uncertain matches.
+- [x] Export selected eligible contacts as combined VCF and individual VCFs in ZIP, using working-copy values and rechecking eligibility at export.
+- [x] Export a formula-protected CSV report containing all incoming contacts, classifications, match reasons, matched contact details, duplicate flags, and selection status.
+- [x] Use the shared themed file upload component across all three tools, with format and size guidance, successful import status and counts, Replace File, and Clear File actions.
+- [x] Place contact editors directly beneath the selected result row or card, with one active editor and Save/Cancel controls.
 
-**Definition of done** — All CMP checks pass. Counts reconcile with displayed results. Selecting two of three new contacts exports exactly those two. The reopened report matches the reviewed scope, uncertain pairs stay separate, and neither source file changes.
+**Definition of done** — Comparison results reconcile at 2 Existing, 4 New, 4 Possible Match, 1 Conflict, and 1 Invalid. The full suite passes 76 tests, the production build succeeds, and `git diff --check` is clean. Nine manual functional tests are confirmed. Browser acceptance, responsive and keyboard acceptance, privacy inspection, WCAG AA contrast checks, and target-application compatibility are not claimed and remain v0.9 work.
 
 **Key concepts to learn** — Selection state, deriving totals from records, accessible data tables, and testing a complete workflow.
 
