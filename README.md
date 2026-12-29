@@ -2,9 +2,9 @@
 
 **Clean. Compare. Connect.**
 
-**Version 1.0.0 — deployment verification pending**
+**Version 1.0.0 — deployed**
 
-Intended production URL: [https://isabellekate.github.io/contactkit/](https://isabellekate.github.io/contactkit/)
+**Live website: [https://isabellekate.github.io/contactkit/](https://isabellekate.github.io/contactkit/)**
 
 ContactKit is a free, privacy-first, browser-based toolkit for formatting, cleaning, comparing, and exporting contact information. It is designed for students, professionals, organization leaders, businesses, and anyone who manages contacts, with no technical expertise required.
 
@@ -27,7 +27,7 @@ The website offers five selectable themes: Sunset, Ocean, Sage, Lavender, and Mi
 
 ## Development status
 
-Milestones **v0.2 through v0.9** are complete. Version **1.0.0** is prepared for GitHub Pages, but production deployment and public URL verification are pending. Current release-preparation validation passes all 84 automated tests and the production build; `npm audit` reports zero known vulnerabilities, and `git diff --check` is clean. User-confirmed final browser functionality covers the three tools and their sample workflows. The application-code privacy audit found no contact-data network requests, analytics, tracking cookies, or browser storage; manual network, storage, and reload checks confirmed local processing, no app persistence, and cleared in-memory data after refresh. Synthetic performance tests cover CSV and VCF imports and normalization/comparison at 10,000 and 49,999 records. They do not measure peak memory, browser-specific responsiveness, or all workbook sizes. Filename sanitization and spreadsheet formula protection are covered by automated tests. The **Privacy & Security**, **Help & FAQ**, and **About** pages are available. Fictional sample data is included for all tools, with CSV/XLSX/VCF downloads where applicable. Full screen-reader testing, external contact-application compatibility, peak-memory testing, and production-hosting verification remain unverified. Matching heuristics do not establish identity, deliverability, or regional phone validity. VCF support covers common fields and is not fully RFC-compliant. Imports are limited to 10 MiB and 50,000 rows or contacts; tabular files are also limited to 100 columns.
+Milestones **v0.2 through v1.0** are complete. Version **1.0.0** has been deployed to GitHub Pages; GitHub Actions reported successful build and deployment, and the developer reports that the live site works. This does not record separate production test results. Release-preparation validation passed all 84 automated tests and the production build; `npm audit` reported zero known vulnerabilities, and `git diff --check` passed. User-confirmed final browser functionality covers the three tools and their sample workflows. The application-code privacy audit found no contact-data network requests, analytics, tracking cookies, or browser storage; manual network, storage, and reload checks confirmed local processing, no app persistence, and cleared in-memory data after refresh. Synthetic performance tests cover CSV and VCF imports and normalization/comparison at 10,000 and 49,999 records. They do not measure peak memory, browser-specific responsiveness, or all workbook sizes. Filename sanitization and spreadsheet formula protection are covered by automated tests. The **Privacy & Security**, **Help & FAQ**, and **About** pages are available. Fictional sample data is included for all tools, with CSV/XLSX/VCF downloads where applicable. Full screen-reader testing, external contact-application compatibility, and peak-memory testing remain unverified. Matching heuristics do not establish identity, deliverability, or regional phone validity. VCF support covers common fields and is not fully RFC-compliant. Imports are limited to 10 MiB and 50,000 rows or contacts; tabular files are also limited to 100 columns.
 
 ## Planned technology
 
@@ -54,7 +54,11 @@ Vite builds the app for the `/contactkit/` project subdirectory. The application
 
 ## GitHub Pages deployment
 
-The workflow in `.github/workflows/deploy.yml` runs on pushes to `main` and can also be started manually. In the repository, open **Settings → Pages**, choose **GitHub Actions** under **Build and deployment → Source**, and save. Once Pages is enabled, a successful workflow run from `main` publishes the `dist` artifact. The intended URL is [https://isabellekate.github.io/contactkit/](https://isabellekate.github.io/contactkit/); it is not yet verified as live.
+The workflow in `.github/workflows/deploy.yml` runs on pushes to `main` and can also be started manually. GitHub Actions reported a successful build and deployment, and the developer reports that the live website works at [https://isabellekate.github.io/contactkit/](https://isabellekate.github.io/contactkit/). No additional individual production checks are claimed here.
+
+## Maintenance
+
+GitHub Actions has reported a Node.js runtime deprecation warning. Update the affected action versions or runtime configuration before GitHub's announced cutoff, then confirm the warning is cleared in a later workflow run.
 
 ## Development status
 

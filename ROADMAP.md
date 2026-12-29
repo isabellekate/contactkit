@@ -254,7 +254,7 @@ No requested milestone requires dropping a product requirement. The following ti
 **Definition of done** — Completed v0.9 implementation and checks are recorded above. User-confirmed browser functionality and manual network, storage, and refresh checks are confirmed. Unverified release checks remain explicitly assigned to v1.0.
 ## v1.0 — Public Release
 
-**Status** — Release preparation complete; deployment verification pending
+**Status** — Complete; deployed to GitHub Pages
 
 **Objective** — Publish a free, verified static application and a portfolio-ready source repository.
 
@@ -268,13 +268,17 @@ No requested milestone requires dropping a product requirement. The following ti
 - [x] Recheck dependency license metadata and retain runtime third-party license texts and attributions.
 - [x] Add the MIT license for ContactKit without relicensing third-party code.
 - [x] Perform the read-only pre-publication security and privacy review; no committed secrets or real contact datasets were found in locally available history. Review limitations and release recommendations were reported with the release-preparation work.
-- [ ] Prepare the repository for public visibility and obtain approval before publication.
+- [x] Prepare the repository for public visibility and obtain approval before publication.
 - [x] Configure the Vite project base and GitHub Actions workflow for GitHub Pages.
-- [ ] Enable GitHub Pages with GitHub Actions as the publishing source in repository settings.
-- [ ] Deploy from `main` and verify assets, navigation, and all three workflows at the public URL while signed out on mobile and desktop.
+- [x] Enable GitHub Pages with GitHub Actions as the publishing source in repository settings.
+- [x] Deploy from `main`; GitHub Actions reported successful build and deployment, and the developer reports that the live website works.
+- [ ] Complete and record production checks for assets, navigation, and all three workflows on signed-out mobile and desktop browsers.
+- [ ] Complete full screen-reader testing and external contact-application compatibility checks.
+- [ ] Complete peak-memory testing.
+- [ ] Update the affected GitHub Actions versions or runtime configuration to address the Node.js runtime deprecation warning.
 - [ ] Prepare portfolio descriptions and screenshots using only fictional contacts.
 - [ ] Create the v1.0 release with explicit approval.
 
-**Definition of done** — All release criteria pass, including public access without payment or registration. The public source, tests, documentation, license, and published v1.0 release correspond to the verified deployment. Portfolio materials are ready and all exclusions remain intact. Deployment and production verification are currently pending.
+**Definition of done** — ContactKit 1.0.0 is deployed to GitHub Pages. GitHub Actions reported successful build and deployment, and the developer reports that the live website works. Full screen-reader testing, external contact-application compatibility, peak-memory testing, and individual production checks remain open. The GitHub Actions Node.js runtime deprecation warning is a maintenance item.
 
 **Key concepts to learn** — Open-source licensing, static hosting paths, deployment verification, release tags, and reproducible builds.
