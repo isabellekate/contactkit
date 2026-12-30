@@ -1,4 +1,5 @@
 import type { ContactValue, ValidationResult } from "../../types/contact";
+import { normalizePhone } from "./normalize";
 
 /** Checks common email syntax only; this does not verify deliverability or full RFC compliance. */
 export function validateEmail(value: ContactValue, itemIndex?: number): ValidationResult {
@@ -38,7 +39,7 @@ export function validateEmail(value: ContactValue, itemIndex?: number): Validati
 
 /** Checks phone syntax only; it cannot verify that a real number is assigned or reachable. */
 export function validatePhone(value: ContactValue, itemIndex?: number): ValidationResult {
-  const phone = value.original.trim();
+  const phone = normalizePhone(value.original);
   const result = (status: ValidationResult["status"], code: string, message: string): ValidationResult => ({
     field: "phones",
     ...(itemIndex === undefined ? {} : { itemIndex }),

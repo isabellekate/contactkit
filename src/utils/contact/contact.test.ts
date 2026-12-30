@@ -28,6 +28,7 @@ describe("contact utilities", () => {
 
   it.each([
     ["+44 (020) 0123-4567 ext 089", "+4402001234567;ext=089"],
+    ["'+44 (020) 0123-4567;ext=089", "+4402001234567;ext=089"],
     ["001-234-567", "001234567"],
   ])("normalizes phone %s", (input, expected) => expect(normalizePhone(input)).toBe(expected));
 
@@ -40,12 +41,18 @@ describe("contact utilities", () => {
   });
 
   it.each([
-    ["+1 555 123 4567;ext=09", "warning"], ["0012345", "warning"], ["", "phone.missing"],
+    ["+1 555 123 4567;ext=09", "warning"], ["'+1 555 123 4567;ext=09", "warning"], ["0012345", "warning"], ["", "phone.missing"],
     ["+1 555 ABC", "phone.invalid_characters"], ["12+34", "phone.malformed_prefix"],
-    ["555;ext=ab", "phone.malformed_extension"],
+    ["555;ext=ab", "phone.malformed_extension"], ["'++1 555 123 4567", "phone.malformed_prefix"], ["'+1 555+123", "phone.malformed_prefix"],
   ])("validates phone %s", (input, expected) => {
     const result = validatePhone(value(input));
     expect(result.status === "warning" ? result.status : result.code).toBe(expected);
+  });
+
+  it("keeps spreadsheet protection visible in originals while normalizing and validating the phone", () => {
+    const contact = normalizeContact({ ...blank(), phones: [value("'+1 (202) 555-0121 ext 089")] });
+    expect(contact.phones[0]).toEqual({ original: "'+1 (202) 555-0121 ext 089", normalized: "+12025550121;ext=089" });
+    expect(validateContact(contact).errors).toEqual([]);
   });
 
   it("uses display name fallbacks in order", () => {
